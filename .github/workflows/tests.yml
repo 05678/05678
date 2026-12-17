@@ -5,7 +5,7 @@ on:
   # requires this job's check on the pull request's head commit, which these push runs provide; a
   # pull_request trigger would add a second, skipped check of the same name.
   push:
-    branches: [ '**' ]
+    branches: [ '**', '!stats' ]   # stats holds only generated charts
     tags-ignore: [ '**' ]
   schedule:
     # weekly on the default branch: catches Python and runner drift
@@ -30,7 +30,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # Standard library only; the runner's Python is enough. The privacy check needs the owner's
-      # GitHub login and runs locally before every push (AGENTS.md); CI never gets a token.
+      # Standard library only; the runner's Python is enough. No tokens here: the privacy check against
+      # the live private names runs in stats.yml, before anything is published.
       - name: Unit tests, README and chart checks
         run: python3 -I tools/test_generate_stats.py -v
+
+      - name: Check the shell scripts
+        run: shellcheck -S warning tools/*.sh
