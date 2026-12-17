@@ -133,6 +133,31 @@ class Rendering(unittest.TestCase):
             ET.fromstring(text)
 
 
+class CommitIds(unittest.TestCase):
+    def node(self, oids, more):
+        return {"owner": {"login": "o"}, "name": "r", "defaultBranchRef": {"target": {"history": {
+            "pageInfo": {"hasNextPage": more, "endCursor": "c1"}, "nodes": [{"oid": x} for x in oids]}}}}
+
+    def test_follows_every_page(self):
+        page2 = {"repository": self.node(["c", "a"], False)}
+        client = mock.Mock()
+        client.graphql.return_value = page2
+        self.assertEqual(g.my_commit_oids(client, self.node(["a", "b"], True), "u"), {"a", "b", "c"})
+        self.assertEqual(client.graphql.call_args[0][1]["a"], "c1")
+
+    def test_single_page_needs_no_call(self):
+        client = mock.Mock()
+        self.assertEqual(g.my_commit_oids(client, self.node(["a"], False), "u"), {"a"})
+        client.graphql.assert_not_called()
+
+    def test_endless_history_is_bounded(self):
+        client = mock.Mock()
+        client.graphql.return_value = {"repository": self.node(["x"], True)}
+        with self.assertRaises(github_api.ApiError):
+            g.my_commit_oids(client, self.node(["a"], True), "u")
+        self.assertEqual(client.graphql.call_count, g.MAX_HISTORY_PAGES)
+
+
 class ClipText(unittest.TestCase):
     def test_keeps_short_text_and_ends_on_a_word(self):
         self.assertEqual(g.clip_text("short  text", 20), "short text")

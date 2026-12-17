@@ -38,6 +38,8 @@ ROOT = Path(__file__).resolve().parent.parent
 LOGIN = "05678"
 ORGS = ("blockstormhu", "akenyer", "stormsolutionshu")     # featured, in display order
 OWNERS = (LOGIN, *ORGS)
+CREDIT_ORDER = (*ORGS, LOGIN)     # a commit found under several owners counts for the first of these
+MAX_HISTORY_PAGES = 100           # 100 commits each, per repository
 STATS_URL = f"https://raw.githubusercontent.com/{LOGIN}/{LOGIN}/stats"
 DEFAULT_TERMS = Path.home() / ".config" / "github-profile" / "private-terms.txt"
 WEEKDAYS = ("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
@@ -141,30 +143,52 @@ def fetch(today: dt.date, toks: dict[str, str], app_mode: bool) -> Data:
                             description=info.get("description") or info.get("bio") or "",
                             avatar=avatar(me, info["avatar_url"]), is_org=o in ORGS))
 
+    # A commit can sit in several repositories (a fork, a move to an organization, a copy): count each one
+    # once, for the first owner in CREDIT_ORDER whose repositories contain it.
     repos: list[Repo] = []
-    for o, items in listing.items():
+    seen: set[str] = set()
+    for o in CREDIT_ORDER:
         c = clients[o]
-        ids = [r["node_id"] for r in items]
+        ids = [r["node_id"] for r in listing[o]]
         for i in range(0, len(ids), 40):
             nodes = c.graphql(
                 "query($ids:[ID!]!,$u:ID!){ nodes(ids:$ids){ ... on Repository {"
                 " owner{ login } name defaultBranchRef{ name target{ ... on Commit{"
-                " history(author:{id:$u}){ totalCount } } } }"
+                " history(author:{id:$u}, first:100){ pageInfo{ hasNextPage endCursor } nodes{ oid } } } } }"
                 " languages(first:20, orderBy:{field:SIZE, direction:DESC}){ edges{ size node{ name color } } } } } }",
                 {"ids": ids[i:i + 40], "u": uid})["nodes"]
             for node in nodes:
                 if not node:
                     continue
                 ref = node.get("defaultBranchRef")
-                commits = ref["target"]["history"]["totalCount"] if ref and ref.get("target") else 0
+                oids = my_commit_oids(c, node, uid) if ref and ref.get("target") else set()
+                new_oids = oids - seen
+                seen |= new_oids
                 langs = {e["node"]["name"]: (e["size"], e["node"]["color"] or "#8b949e")
                          for e in node["languages"]["edges"]}
-                repo = Repo(owner=o, commits=commits, languages=langs)
-                if commits and ref:
+                repo = Repo(owner=o, commits=len(new_oids), languages=langs)
+                if repo.commits and ref:
                     repo.techs = repo_techs(c, node["owner"]["login"], node["name"], ref["name"])
                 repos.append(repo)
     return Data(login=LOGIN, created=created, today=today, days=days, owners=owners, repos=repos,
                 private_terms=terms)
+
+
+def my_commit_oids(c: Client, node: dict, uid: str) -> set[str]:
+    """Ids of my commits on the repository's default branch (first page from `node`, the rest fetched)."""
+    history = node["defaultBranchRef"]["target"]["history"]
+    oids = {n["oid"] for n in history["nodes"]}
+    for _ in range(MAX_HISTORY_PAGES):
+        if not history["pageInfo"]["hasNextPage"]:
+            return oids
+        history = c.graphql(
+            "query($o:String!,$n:String!,$u:ID!,$a:String!){ repository(owner:$o, name:$n){ defaultBranchRef{"
+            " target{ ... on Commit{ history(author:{id:$u}, first:100, after:$a){"
+            " pageInfo{ hasNextPage endCursor } nodes{ oid } } } } } } }",
+            {"o": node["owner"]["login"], "n": node["name"], "u": uid,
+             "a": history["pageInfo"]["endCursor"]})["repository"]["defaultBranchRef"]["target"]["history"]
+        oids |= {n["oid"] for n in history["nodes"]}
+    raise ApiError(f"more than {MAX_HISTORY_PAGES * 100} commits in one repository")
 
 
 def repo_techs(c: Client, owner: str, name: str, branch: str) -> dict[str, str]:
@@ -362,7 +386,7 @@ def render_overview(s: Stats, data: Data, t: dict) -> str:
         (s.busiest_weekday, "busiest weekday", "", False),
     ]
     body = header(f"{data.login} · GitHub statistics",
-                  "Private and organization work counted as anonymous totals.",
+                  "Private repositories counted, never named; organizations below.",
                   f"On GitHub since {MONTHS[data.created.month - 1]} {data.created.year} · "
                   f"updated {fmt_date(data.today)}")
     col_w = (WIDTH - 2 * PAD) / 3
@@ -616,8 +640,8 @@ def main() -> int:
     args.out.mkdir(parents=True, exist_ok=True)
     for name, text in files.items():
         (args.out / name).write_text(text, encoding="utf-8")
-    print(f"wrote {len(files)} charts to {args.out}; privacy check passed against {len(terms)} terms; "
-          f"{len(data.repos)} repositories, {sum(1 for r in data.repos if r.commits)} with my commits")
+    # This line ends up in a public Actions log: no repository or term counts.
+    print(f"wrote {len(files)} charts to {args.out}; privacy check passed")
     return 0
 
 

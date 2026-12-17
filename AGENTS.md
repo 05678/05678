@@ -47,9 +47,11 @@ Standard library only; ask before adding any dependency or third-party service (
 ## CI and secrets
 
 - `tests.yml`: every push except to `stats`; no tokens. Its job is the required check on `main`.
-- `stats.yml`: daily and by hand, only from `main`. Uses the `STATS_APP_CLIENT_ID` variable and the
+- `stats.yml`: daily and by hand, only from `main`; skipped while the `STATS_APP_CLIENT_ID` repository variable
+  is unset. Runs in the `stats` environment (deployments allowed from `main` only), which holds the
   `STATS_APP_PRIVATE_KEY` and `PRIVATE_TERMS` secrets; mints read-only installation tokens per owner; may push
-  only to `stats`. Setup and rotation: `docs/setup.md`.
+  only to `stats`. Its log is public: never print counts of repositories or terms. Setup and rotation:
+  `docs/setup.md`.
 - Any change to `stats.yml` or the generator goes through a pull request: they handle the App's key.
 
 ## Workflow

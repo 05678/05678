@@ -40,12 +40,17 @@ In the App's settings, open **Install App** and install it on each owner, choosi
 In a terminal (replace the two placeholders):
 
 ```sh
-gh variable set STATS_APP_CLIENT_ID -R 05678/05678 --body "<Client ID>"
-gh secret set STATS_APP_PRIVATE_KEY -R 05678/05678 < ~/Downloads/<app-name>.<date>.private-key.pem
+gh secret set STATS_APP_PRIVATE_KEY -R 05678/05678 --env stats < ~/Downloads/<app-name>.<date>.private-key.pem
 shred -u ~/Downloads/<app-name>.<date>.private-key.pem   # or move it into a password manager
+gh variable set STATS_APP_CLIENT_ID -R 05678/05678 --body "<Client ID>"
 ```
 
-The `PRIVATE_TERMS` secret (extra words the charts must never contain) is set separately; see `AGENTS.md`.
+The key goes into the `stats` environment, which only the `main` branch may use. The Client ID is not secret; it
+is a repository variable because the workflow skips the job while it is unset. Set it last, once the key is in.
+
+`PRIVATE_TERMS` (extra words the charts must never contain, one per line) is already set in the same
+environment. To change it, write the full list to a file outside the repository and run
+`gh secret set PRIVATE_TERMS -R 05678/05678 --env stats < that-file`; it replaces the old list.
 
 ## 5. Run it once
 

@@ -14,8 +14,10 @@ concurrency:
 jobs:
   stats:
     name: Generate and publish
-    # Only main's version of this workflow may use the App's key.
-    if: github.ref == 'refs/heads/main'
+    # Skipped until the App is set up (docs/setup.md), instead of failing every day.
+    if: github.ref == 'refs/heads/main' && vars.STATS_APP_CLIENT_ID != ''
+    # The App's key and PRIVATE_TERMS are secrets of this environment, which only main may use.
+    environment: stats
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
