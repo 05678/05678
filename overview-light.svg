@@ -1,30 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="560" height="320" viewBox="0 0 560 320" role="img" aria-labelledby="t d">
-<title id="t">GitHub statistics</title><desc id="d">1027 contributions in total, 740 this year, 644 commits authored.</desc>
-<style>text{font-family:'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif;fill:#1f2328}.h{font-size:16px;font-weight:600}.s{font-size:11.5px;fill:#59636e}.v{font-size:22px;font-weight:700}.o{font-size:14px;font-weight:600}.l{font-size:12px;fill:#4b535d}.n{font-size:10.5px;fill:#59636e}</style>
-<rect x="0.5" y="0.5" width="559" height="319" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="848" height="234" viewBox="0 0 848 234" role="img" aria-labelledby="t d">
+<title id="t">GitHub statistics</title><desc id="d">1039 contributions in total, 650 commits authored, 140 active days, longest streak 6 days.</desc>
+<style>text{font-family:'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif;fill:#1f2328}.h{font-size:16px;font-weight:600}.s{font-size:12.5px;fill:#59636e}.v{font-size:22px;font-weight:700}.o{font-size:15px;font-weight:600}.l{font-size:13px;fill:#4b535d}.n{font-size:11.5px;fill:#59636e}</style>
+<rect x="0.5" y="0.5" width="847" height="233" rx="12" fill="#ffffff" stroke="#d0d7de"/>
 <text x="24" y="36" class="h">05678 · GitHub statistics</text>
-<text x="24" y="55" class="s">Private repositories counted, never named; organizations below.</text>
-<text x="24" y="70" class="s">On GitHub since Apr 2023 · updated 17 Dec 2026</text>
-<text x="24.0" y="120" class="v" style="fill:#5241c8">1,027</text>
-<text x="24.0" y="139" class="l">contributions in total</text>
-<text x="194.7" y="120" class="v" style="fill:#5241c8">740</text>
-<text x="194.7" y="139" class="l">contributions in 2026</text>
-<text x="365.3" y="120" class="v" style="fill:#5241c8">644</text>
-<text x="365.3" y="139" class="l">commits authored</text>
-<text x="365.3" y="154" class="n">on default branches</text>
-<text x="24.0" y="194" class="v">140</text>
-<text x="24.0" y="213" class="l">active days</text>
-<text x="194.7" y="194" class="v">3</text>
-<text x="194.7" y="213" class="l">organizations</text>
-<text x="194.7" y="228" class="n">below</text>
-<text x="365.3" y="194" class="v">94</text>
-<text x="365.3" y="213" class="l">on the best day</text>
-<text x="365.3" y="228" class="n">15 Nov 2026</text>
-<text x="24.0" y="268" class="v">6 days</text>
-<text x="24.0" y="287" class="l">longest streak</text>
-<text x="24.0" y="302" class="n">12 Jun 2025 – 17 Jun 2025</text>
-<text x="194.7" y="268" class="v">2 days</text>
-<text x="194.7" y="287" class="l">current streak</text>
-<text x="365.3" y="268" class="v">Thursday</text>
-<text x="365.3" y="287" class="l">busiest weekday</text>
+<text x="24" y="55" class="s">Private repositories counted, never named · updated 17 Dec 2026</text>
+<text x="24.0" y="104" class="v" style="fill:#5241c8">1,039</text>
+<text x="24.0" y="123" class="l">contributions in total</text>
+<text x="24.0" y="138" class="n">since joining</text>
+<text x="224.0" y="104" class="v" style="fill:#5241c8">650</text>
+<text x="224.0" y="123" class="l">commits authored</text>
+<text x="224.0" y="138" class="n">on default branches</text>
+<text x="424.0" y="104" class="v">140</text>
+<text x="424.0" y="123" class="l">active days</text>
+<text x="624.0" y="104" class="v">95</text>
+<text x="624.0" y="123" class="l">on the best day</text>
+<text x="624.0" y="138" class="n">17 Dec 2026</text>
+<text x="24.0" y="178" class="v">6 days</text>
+<text x="24.0" y="197" class="l">longest streak</text>
+<text x="24.0" y="212" class="n">12 Jun 2025 – 17 Jun 2025</text>
+<text x="224.0" y="178" class="v">2 days</text>
+<text x="224.0" y="197" class="l">current streak</text>
+<text x="424.0" y="178" class="v">Thursday</text>
+<text x="424.0" y="197" class="l">busiest weekday</text>
+<text x="624.0" y="178" class="v">Apr 2023</text>
+<text x="624.0" y="197" class="l">on GitHub since</text>
 </svg>
