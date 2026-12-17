@@ -38,9 +38,12 @@ Standard library only; ask before adding any dependency or third-party service (
 - `tools/github_api.py`: read-only API client (timeouts, retries for GETs and GraphQL queries, errors that never
   carry query strings).
 - `tools/techdetect.py`: technologies from file lists and manifests; only technology names leave it.
-- `tools/generate_stats.py`: fetch per owner, compute, render six charts in dark and light, privacy check, write.
+- `tools/generate_stats.py`: fetch per owner, compute, render five charts in dark and light, privacy check, write.
 - `tools/publish_stats.sh`: commits the charts to `stats` through a temporary worktree (no force push).
 - Adding a chart: add it to `CHARTS` and `render_all`, then to `README.md` (the tests compare them).
+- The README shows only what GitHub's own profile page does not (no contribution calendar, yearly totals or
+  organization count). Charts are drawn `WIDTH` (848) px wide, the README's width on a desktop, and the
+  README gives them no width so GitHub scales them down on narrower screens.
 - Adding an organization: add it to `ORGS`, install the App on it (`docs/setup.md`), add a token step to
   `stats.yml`.
 
@@ -63,7 +66,7 @@ Standard library only; ask before adding any dependency or third-party service (
 
 ## Gotchas
 
-- Private contributions reach the API only as daily totals, so the calendar and activity charts count all work,
+- Private contributions reach the API only as daily totals, so the overview and activity charts count all work,
   while commits, languages and technologies come from the four owners' repositories (repositories other people
   shared with the account are not counted: the App cannot reach them).
 - The contribution calendar API takes at most one year per query; the generator asks year by year.
