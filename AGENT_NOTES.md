@@ -9,10 +9,14 @@ signed entries; never secrets, personal data or names of private work.
 
 ## Key Decisions & Pitfalls
 
-- 2026-12-17 (Claude Code): the owner chose anonymous totals that include private and organization work, a local
-  generator (no token on GitHub, no third-party stats services) and no repository count.
-- 2026-12-17 (Claude Code): the privacy check runs locally only; a deny list in CI would have to be public.
+- 2026-12-17 (Claude Code): the owner chose to name the three organizations (BlockStorm, A Kenyér,
+  StormSolutions) and show per-owner stats; private repositories stay unnamed, and there are no repository counts.
+- 2026-12-17 (Claude Code): daily updates through a read-only GitHub App (one secret, no expiry) rather than
+  fine-grained tokens (four secrets, yearly expiry). Charts go to the `stats` branch so `main` keeps its protection.
+- 2026-12-17 (Claude Code): repositories other people shared with the account are left out (the App cannot reach
+  them); the contribution calendar still counts that work.
 
 ## Recent Handoffs
 
-- 2026-12-17 (Claude Code): first version published. Refresh by hand (`AGENTS.md`, "Workflow").
+- 2026-12-17 (Claude Code): redesign ready. Until the App is set up (`docs/setup.md`), the charts on `stats` come
+  from a local run and do not update.

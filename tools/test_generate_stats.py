@@ -1,23 +1,43 @@
 #!/usr/bin/env python3
-"""Unit tests for generate_stats.py on synthetic data (no network)."""
+"""Unit tests for the profile statistics (synthetic data, no network)."""
 from __future__ import annotations
 
 import datetime as dt
+import io
+import json
+import os
 import re
 import sys
 import unittest
+import urllib.error
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import generate_stats as g  # noqa: E402
+import github_api  # noqa: E402
+import techdetect  # noqa: E402
 
 TODAY = dt.date(2026, 12, 17)  # a Thursday
 
 
-def data(days: dict[dt.date, int], **kw) -> g.Data:
-    base = dict(login="someone", created=dt.date(2024, 3, 5), today=TODAY, days=days, commits=42,
-                languages={"Python": (30.0, "#3572A5"), "Shell": (10.0, "#89e051")})
+def owners() -> list[g.Owner]:
+    return [g.Owner("me", "me", "", "", False),
+            g.Owner("org-a", "Org A", "Builds things", "data:image/png;base64,AAAA", True),
+            g.Owner("org-b", "Org B", "", "", True)]
+
+
+def repos() -> list[g.Repo]:
+    return [g.Repo("org-a", 30, {"Java": (900, "#b07219"), "Shell": (100, "#89e051")},
+                   {"Gradle": techdetect.BUILD, "Docker": techdetect.INFRA}),
+            g.Repo("org-b", 10, {"TypeScript": (500, "#3178c6")}, {"React": techdetect.FRAMEWORKS}),
+            g.Repo("me", 0, {"Python": (999, "#3572A5")}, {"Docker": techdetect.INFRA})]
+
+
+def data(days: dict[dt.date, int] | None = None, **kw) -> g.Data:
+    base = dict(login="someone", created=dt.date(2024, 3, 5), today=TODAY, days=days or {},
+                owners=owners(), repos=repos())
     base.update(kw)
     return g.Data(**base)
 
@@ -28,123 +48,218 @@ def run(start: dt.date, length: int, count: int = 1) -> dict[dt.date, int]:
 
 class Streaks(unittest.TestCase):
     def test_longest_streak_and_range(self):
-        days = run(dt.date(2026, 1, 1), 3) | run(dt.date(2026, 2, 1), 5)
-        s = g.compute(data(days))
+        s = g.compute(data(run(dt.date(2026, 1, 1), 3) | run(dt.date(2026, 2, 1), 5)))
         self.assertEqual(s.longest, (5, dt.date(2026, 2, 1), dt.date(2026, 2, 5)))
 
     def test_current_streak_counts_today(self):
-        s = g.compute(data(run(TODAY - dt.timedelta(days=3), 4)))
-        self.assertEqual(s.current, 4)
+        self.assertEqual(g.compute(data(run(TODAY - dt.timedelta(days=3), 4))).current, 4)
 
     def test_current_streak_may_end_yesterday(self):
         days = run(TODAY - dt.timedelta(days=4), 4) | {TODAY: 0}
         self.assertEqual(g.compute(data(days)).current, 4)
 
     def test_current_streak_broken(self):
-        days = run(TODAY - dt.timedelta(days=5), 3)
-        self.assertEqual(g.compute(data(days)).current, 0)
+        self.assertEqual(g.compute(data(run(TODAY - dt.timedelta(days=5), 3))).current, 0)
 
     def test_no_contributions(self):
-        s = g.compute(data({}))
-        self.assertEqual((s.total, s.active_days, s.longest[0], s.current), (0, 0, 0, 0))
-        self.assertEqual(s.busiest_weekday, "-")
+        s = g.compute(data({}, repos=[]))
+        self.assertEqual((s.total, s.active_days, s.longest[0], s.current, s.commits), (0, 0, 0, 0, 0))
         self.assertEqual(s.per_year, {2024: 0, 2025: 0, 2026: 0})
 
 
 class Totals(unittest.TestCase):
-    def test_years_months_weekdays(self):
+    def test_years_months_weekdays_commits(self):
         days = {dt.date(2025, 12, 2): 2, dt.date(2026, 12, 14): 5, dt.date(2026, 12, 15): 1}
         s = g.compute(data(days))
-        self.assertEqual(s.total, 8)
-        self.assertEqual(s.this_year, 6)
+        self.assertEqual((s.total, s.this_year, s.commits), (8, 6, 40))
         self.assertEqual(s.per_year, {2024: 0, 2025: 2, 2026: 6})
         self.assertEqual(s.per_month[-1], (dt.date(2026, 12, 1), 6))
-        self.assertEqual(s.per_month[0][0], dt.date(2026, 1, 1))
-        self.assertEqual(len(s.per_month), 12)
         self.assertEqual(s.per_weekday[1], 5)        # 14 Dec 2026 is a Monday
         self.assertEqual(s.busiest_weekday, "Monday")
         self.assertEqual(s.best, (5, dt.date(2026, 12, 14)))
-        self.assertAlmostEqual(s.per_active_day, 8 / 3)
 
-    def test_language_shares_sum_to_one_and_fold_the_rest(self):
-        langs = {f"L{i}": (float(i + 1), "#000000") for i in range(12)}
-        shares = g.language_shares(data({}, languages=langs))
-        self.assertEqual(len(shares), g.TOP_LANGUAGES + 1)
+    def test_languages_weighted_by_my_commits(self):
+        shares = dict((n, s) for n, s, _ in g.language_shares(repos()))
+        # Java: 30 commits * 0.9; Shell 30 * 0.1; TypeScript 10 * 1; Python 0 commits -> left out.
+        self.assertAlmostEqual(shares["Java"], 27 / 40)
+        self.assertAlmostEqual(shares["TypeScript"], 10 / 40)
+        self.assertNotIn("Python", shares)
+
+    def test_languages_fold_the_rest(self):
+        many = [g.Repo("me", 1, {f"L{i}": (i + 1, "#000000") for i in range(12)})]
+        shares = g.language_shares(many)
         self.assertEqual(shares[-1][0], "Other")
         self.assertAlmostEqual(sum(s for _, s, _ in shares), 1.0)
-        self.assertEqual(shares[0][0], "L11")
+
+    def test_tech_shares_per_category(self):
+        shares = g.tech_shares(repos())
+        self.assertEqual(shares[techdetect.INFRA], [("Docker", 30 / 40)])   # 0-commit repo adds nothing
+        self.assertEqual(shares[techdetect.FRAMEWORKS], [("React", 10 / 40)])
+        self.assertEqual(set(shares), set(techdetect.CATEGORIES))
 
 
 class Rendering(unittest.TestCase):
     def setUp(self):
         self.files = g.render_all(data(run(dt.date(2026, 6, 1), 40, 3)))
 
-    def test_every_svg_is_well_formed(self):
-        svgs = [p for p in self.files if p.endswith(".svg")]
-        self.assertEqual(len(svgs), 8)
-        for path in svgs:
-            ET.fromstring(self.files[path])
-
-    def test_readme_references_only_generated_assets(self):
-        refs = set(re.findall(r'(?:src|srcset)="(assets/[^"]+)"', self.files["README.md"]))
-        self.assertEqual(refs, {p for p in self.files if p.startswith("assets/")})
+    def test_every_chart_in_both_themes_and_well_formed(self):
+        expected = {f"{c}-{t}.svg" for c in g.CHARTS for t in g.THEMES}
+        self.assertEqual(set(self.files), expected)
+        for text in self.files.values():
+            ET.fromstring(text)
 
     def test_deterministic(self):
-        again = g.render_all(data(run(dt.date(2026, 6, 1), 40, 3)))
-        self.assertEqual(self.files, again)
+        self.assertEqual(self.files, g.render_all(data(run(dt.date(2026, 6, 1), 40, 3))))
+
+    def test_organizations_card(self):
+        card = self.files["organizations-dark.svg"]
+        for text in ("Org A", "Org B", "Personal projects", "@org-a", "Builds things", "Gradle", "Docker"):
+            self.assertIn(text, card)
+        self.assertIn('href="data:image/png;base64,AAAA"', card)   # avatar embedded
+        self.assertLess(card.index("Org A"), card.index("Personal projects"))   # organizations first
 
     def test_heatmap_covers_53_weeks(self):
         cells = re.findall(r'<rect x="[\d.]+" y="[\d.]+" width="7.6" height="7.6" rx="1.8"',
-                           self.files["assets/heatmap-dark.svg"])
-        days = (TODAY - (TODAY - dt.timedelta(days=(TODAY.weekday() + 1) % 7 + 52 * 7))).days + 1
-        self.assertEqual(len(cells), days + 5)  # every day, plus the 5 legend squares
+                           self.files["calendar-dark.svg"])
+        start = TODAY - dt.timedelta(days=(TODAY.weekday() + 1) % 7 + 52 * 7)
+        self.assertEqual(len(cells), (TODAY - start).days + 1 + 5)   # every day, plus 5 legend squares
 
     def test_text_is_escaped(self):
-        files = g.render_all(data({}, login="a<b>&c", languages={"C<script>": (1.0, "#000000")}))
+        evil = [g.Owner("x", "A<b>&", "<script>", "", True)]
+        files = g.render_all(data(owners=evil, repos=[g.Repo("x", 1, {"C<s>": (1, "#000000")},
+                                                             {"<i>": techdetect.INFRA})]))
         self.assertNotIn("<script>", "".join(files.values()))
-        for path, text in files.items():
-            if path.endswith(".svg"):
-                ET.fromstring(text)
+        for text in files.values():
+            ET.fromstring(text)
 
 
-class CommittedFiles(unittest.TestCase):
-    """The README and charts in the repository, as published."""
+class ClipText(unittest.TestCase):
+    def test_keeps_short_text_and_ends_on_a_word(self):
+        self.assertEqual(g.clip_text("short  text", 20), "short text")
+        self.assertEqual(g.clip_text("Plugins, web services and infrastructure", 24), "Plugins, web services…")
+        self.assertEqual(g.clip_text("Averyveryverylongword", 8), "Averyve…")
 
-    def test_readme_and_assets_match(self):
-        readme = g.ROOT / "README.md"
-        if not readme.exists():
-            self.skipTest("not generated yet")
-        refs = set(re.findall(r'(?:src|srcset)="(assets/[^"]+)"', readme.read_text(encoding="utf-8")))
-        on_disk = {f"assets/{p.name}" for p in g.ASSETS.glob("*.svg")}
-        self.assertEqual(refs, on_disk)
-        for rel in on_disk:
-            ET.fromstring((g.ROOT / rel).read_text(encoding="utf-8"))
+
+class Readme(unittest.TestCase):
+    def test_readme_shows_every_chart_from_the_stats_branch(self):
+        readme = (g.ROOT / "README.md").read_text(encoding="utf-8")
+        refs = set(re.findall(r'(?:src|srcset)="([^"]+)"', readme))
+        expected = {f"{g.STATS_URL}/{c}-{t}.svg" for c in g.CHARTS for t in g.THEMES}
+        self.assertEqual(refs, expected)
 
 
 class Privacy(unittest.TestCase):
     def test_refuses_a_private_name_in_any_case(self):
-        files = {"README.md": "Work on Secret-Repo shipped", "assets/a.svg": "<svg/>"}
         with self.assertRaises(g.PrivacyError) as ctx:
-            g.check_privacy(files, {"secret-repo"})
+            g.check_privacy({"README.md": "Work on Secret-Repo", "a.svg": "<svg/>"}, {"secret-repo"})
         self.assertIn("README.md", str(ctx.exception))
-        self.assertNotIn("secret", str(ctx.exception).lower())  # the term itself is never printed
+        self.assertNotIn("secret", str(ctx.exception).lower())   # the term itself is never printed
 
-    def test_refuses_a_name_inside_an_svg(self):
-        files = g.render_all(data({}, languages={"HiddenOrg": (1.0, "#000000")}))
+    def test_refuses_a_name_inside_a_chart(self):
+        files = g.render_all(data(owners=[g.Owner("x", "Hidden Thing", "", "", True)], repos=[]))
         with self.assertRaises(g.PrivacyError):
-            g.check_privacy(files, {"hiddenorg"})
+            g.check_privacy(files, {"hidden thing"})
 
     def test_passes_clean_output_and_ignores_blank_terms(self):
-        g.check_privacy(g.render_all(data({})), {"some-private-repo", "  ", ""})
+        g.check_privacy(g.render_all(data()), {"some-private-repo", "  ", ""})
 
-    def test_load_terms_skips_comments_and_blanks(self):
+    def test_load_terms_from_file_and_env(self):
         path = Path(self.id().replace(".", "_") + ".tmp")
         try:
             path.write_text("# comment\n\nAlpha\n  Beta  \n", encoding="utf-8")
-            self.assertEqual(g.load_terms(path), {"Alpha", "Beta"})
+            with mock.patch.dict(os.environ, {"PRIVATE_TERMS": "Gamma\n#x\n"}):
+                self.assertEqual(g.load_terms(path), {"Alpha", "Beta", "Gamma"})
         finally:
             path.unlink()
-        self.assertEqual(g.load_terms(Path("/nonexistent/terms.txt")), set())
+        with mock.patch.dict(os.environ, {"PRIVATE_TERMS": ""}):
+            self.assertEqual(g.load_terms(Path("/nonexistent/terms.txt")), set())
+
+    def test_partial_tokens_are_refused(self):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("TOKEN_")}
+        env["TOKEN_" + g.ORGS[0].upper()] = "t"
+        with mock.patch.dict(os.environ, env, clear=True), self.assertRaises(SystemExit):
+            g.tokens()
+
+
+class TechDetect(unittest.TestCase):
+    def test_files_and_manifests(self):
+        files = {"package.json": '{"dependencies": {"react": "^19", "ioredis": "5"}}',
+                 "api/build.gradle.kts": 'compileOnly("io.papermc.paper:paper-api:1.21")'}
+        paths = ["Dockerfile", ".github/workflows/ci.yml", "api/build.gradle.kts", "package.json",
+                 "node_modules/x/package.json", "deploy/nginx.conf"]
+        found = techdetect.detect(paths, files.get)
+        for tech in ("Docker", "GitHub Actions", "Gradle", "Node.js", "React", "Redis", "Paper", "Nginx"):
+            self.assertIn(tech, found)
+        self.assertEqual(found["Paper"], techdetect.FRAMEWORKS)
+
+    def test_manifests_skip_vendored_and_are_bounded(self):
+        paths = ["node_modules/a/package.json", "vendor/b/composer.json"] + \
+                [f"p{i}/package.json" for i in range(40)]
+        found = techdetect.manifests(paths)
+        self.assertEqual(len(found), techdetect.MAX_MANIFESTS)
+        self.assertFalse(any("node_modules" in p or "vendor" in p for p, _ in found))
+
+    def test_unreadable_manifest_is_skipped(self):
+        self.assertEqual(techdetect.detect(["package.json"], lambda _p: None), {"Node.js": techdetect.FRAMEWORKS})
+
+    def test_only_names_leave_the_module(self):
+        found = techdetect.detect(["secret-dir/Dockerfile"], lambda _p: None)
+        self.assertEqual(found, {"Docker": techdetect.INFRA})
+
+
+class _Resp(io.BytesIO):
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+class ApiClient(unittest.TestCase):
+    def client(self, responses):
+        calls = []
+
+        def opener(req, timeout):
+            calls.append((req.full_url, timeout))
+            item = responses.pop(0)
+            if isinstance(item, Exception):
+                raise item
+            return _Resp(json.dumps(item).encode())
+        return github_api.Client("tok", sleep=lambda _s: None, opener=opener), calls
+
+    def http_error(self, code):
+        return urllib.error.HTTPError("https://api.github.com/x?secret=1", code, "err", {}, None)
+
+    def test_retries_server_errors_then_succeeds(self):
+        c, calls = self.client([self.http_error(503), urllib.error.URLError("down"), {"ok": 1}])
+        self.assertEqual(c.get("x"), {"ok": 1})
+        self.assertEqual(len(calls), 3)
+        self.assertTrue(all(t == github_api.TIMEOUT for _, t in calls))
+
+    def test_client_errors_are_not_retried_and_hide_the_query(self):
+        c, calls = self.client([self.http_error(404)])
+        with self.assertRaises(github_api.ApiError) as ctx:
+            c.get("repos/o/r?ref=private-branch")
+        self.assertEqual(len(calls), 1)
+        self.assertNotIn("private-branch", str(ctx.exception))
+
+    def test_gives_up_after_the_retries(self):
+        c, calls = self.client([self.http_error(502)] * (github_api.RETRIES + 1))
+        with self.assertRaises(github_api.ApiError):
+            c.get("x")
+        self.assertEqual(len(calls), github_api.RETRIES + 1)
+
+    def test_paginate_stops_on_a_short_page(self):
+        c, calls = self.client([[1] * 100, [2] * 3])
+        self.assertEqual(len(c.paginate("items")), 103)
+        self.assertIn("page=2", calls[-1][0])
+
+    def test_graphql_errors_name_only_their_type(self):
+        c, _ = self.client([{"errors": [{"type": "NOT_FOUND", "message": "private-repo-name not found"}]}])
+        with self.assertRaises(github_api.ApiError) as ctx:
+            c.graphql("{ x }")
+        self.assertIn("NOT_FOUND", str(ctx.exception))
+        self.assertNotIn("private-repo-name", str(ctx.exception))
 
 
 if __name__ == "__main__":
