@@ -35,6 +35,8 @@ Standard library only; ask before adding any dependency or third-party service (
   `chore(stats): refresh` through a pull request. The generator's own privacy check must have passed in that run.
 - Commits use the account's noreply address (`git config user.email` in this clone), never a personal email.
 - Branches `<type>/<short-kebab-summary>`, Conventional Commits, squash merge into `main`.
+- `main` is protected: pull request only, its head commit needs a green `Unit tests and published files`
+  check (from the push run), linear history, no force pushes; this applies to admins too.
 
 ## Gotchas
 
