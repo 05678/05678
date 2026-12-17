@@ -94,7 +94,7 @@ class Rendering(unittest.TestCase):
         self.assertEqual(self.files, again)
 
     def test_heatmap_covers_53_weeks(self):
-        cells = re.findall(r'<rect x="[\d.]+" y="[\d.]+" width="11" height="11" rx="2.5"',
+        cells = re.findall(r'<rect x="[\d.]+" y="[\d.]+" width="7.6" height="7.6" rx="1.8"',
                            self.files["assets/heatmap-dark.svg"])
         days = (TODAY - (TODAY - dt.timedelta(days=(TODAY.weekday() + 1) % 7 + 52 * 7))).days + 1
         self.assertEqual(len(cells), days + 5)  # every day, plus the 5 legend squares
