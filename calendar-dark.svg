@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="560" height="198" viewBox="0 0 560 198" role="img" aria-labelledby="t d">
-<title id="t">Contribution calendar</title><desc id="d">724 contributions between 2025-12-14 and 2026-12-17.</desc>
+<title id="t">Contribution calendar</title><desc id="d">740 contributions between 2025-12-14 and 2026-12-17.</desc>
 <style>text{font-family:'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif;fill:#e8e9ee}.h{font-size:16px;font-weight:600}.s{font-size:11.5px;fill:#9aa0ad}.v{font-size:22px;font-weight:700}.o{font-size:14px;font-weight:600}.l{font-size:12px;fill:#b4b8c4}.n{font-size:10.5px;fill:#9aa0ad}</style>
 <rect x="0.5" y="0.5" width="559" height="197" rx="12" fill="#161a22" stroke="#2b2f3a"/>
-<text x="24" y="36" class="h">724 contributions in the last year</text>
+<text x="24" y="36" class="h">740 contributions in the last year</text>
 <text x="24" y="55" class="s">14 Dec 2025 – 17 Dec 2026</text>
 <rect x="44.0" y="92.0" width="7.6" height="7.6" rx="1.8" fill="#20232c"/>
 <rect x="44.0" y="101.3" width="7.6" height="7.6" rx="1.8" fill="#20232c"/>
@@ -372,7 +372,7 @@
 <rect x="526.7" y="101.3" width="7.6" height="7.6" rx="1.8" fill="#3a3266"/>
 <rect x="526.7" y="110.6" width="7.6" height="7.6" rx="1.8" fill="#20232c"/>
 <rect x="526.7" y="119.8" width="7.6" height="7.6" rx="1.8" fill="#5241c8"/>
-<rect x="526.7" y="129.1" width="7.6" height="7.6" rx="1.8" fill="#7b6cf6"/>
+<rect x="526.7" y="129.1" width="7.6" height="7.6" rx="1.8" fill="#a69bff"/>
 <text x="71.8" y="84" class="n">Jan</text>
 <text x="109.0" y="84" class="n">Feb</text>
 <text x="146.1" y="84" class="n">Mar</text>

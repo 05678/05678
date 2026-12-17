@@ -8,57 +8,57 @@
 <text x="24.0" y="110" class="n" style="fill:#b4b8c4">Bukkit plugin API</text>
 <text x="268.0" y="110" class="n" text-anchor="end">45%</text>
 <rect x="24.0" y="115" width="244.0" height="4" rx="2" fill="#20232c"/>
-<rect x="24.0" y="115" width="110.7" height="4" rx="2" fill="#6250e4"/>
+<rect x="24.0" y="115" width="109.1" height="4" rx="2" fill="#6250e4"/>
 <text x="24.0" y="134" class="n" style="fill:#b4b8c4">Velocity</text>
 <text x="268.0" y="134" class="n" text-anchor="end">25%</text>
 <rect x="24.0" y="139" width="244.0" height="4" rx="2" fill="#20232c"/>
-<rect x="24.0" y="139" width="61.1" height="4" rx="2" fill="#6250e4"/>
+<rect x="24.0" y="139" width="60.2" height="4" rx="2" fill="#6250e4"/>
 <text x="24.0" y="158" class="n" style="fill:#b4b8c4">Node.js</text>
 <text x="268.0" y="158" class="n" text-anchor="end">19%</text>
 <rect x="24.0" y="163" width="244.0" height="4" rx="2" fill="#20232c"/>
-<rect x="24.0" y="163" width="46.9" height="4" rx="2" fill="#6250e4"/>
+<rect x="24.0" y="163" width="46.6" height="4" rx="2" fill="#6250e4"/>
 <text x="24.0" y="182" class="n" style="fill:#b4b8c4">Tailwind CSS</text>
 <text x="268.0" y="182" class="n" text-anchor="end">14%</text>
 <rect x="24.0" y="187" width="244.0" height="4" rx="2" fill="#20232c"/>
-<rect x="24.0" y="187" width="33.4" height="4" rx="2" fill="#6250e4"/>
+<rect x="24.0" y="187" width="33.3" height="4" rx="2" fill="#6250e4"/>
 <text x="24.0" y="206" class="n" style="fill:#b4b8c4">Adventure</text>
 <text x="268.0" y="206" class="n" text-anchor="end">11%</text>
 <rect x="24.0" y="211" width="244.0" height="4" rx="2" fill="#20232c"/>
-<rect x="24.0" y="211" width="26.1" height="4" rx="2" fill="#6250e4"/>
+<rect x="24.0" y="211" width="25.8" height="4" rx="2" fill="#6250e4"/>
 <text x="292.0" y="88" class="l" style="font-weight:600">Data &amp; messaging</text>
 <text x="292.0" y="110" class="n" style="fill:#b4b8c4">MySQL / MariaDB</text>
 <text x="536.0" y="110" class="n" text-anchor="end">13%</text>
 <rect x="292.0" y="115" width="244.0" height="4" rx="2" fill="#20232c"/>
-<rect x="292.0" y="115" width="31.5" height="4" rx="2" fill="#6250e4"/>
+<rect x="292.0" y="115" width="31.1" height="4" rx="2" fill="#6250e4"/>
 <text x="292.0" y="134" class="n" style="fill:#b4b8c4">Redis</text>
 <text x="536.0" y="134" class="n" text-anchor="end">11%</text>
 <rect x="292.0" y="139" width="244.0" height="4" rx="2" fill="#20232c"/>
-<rect x="292.0" y="139" width="28.1" height="4" rx="2" fill="#6250e4"/>
+<rect x="292.0" y="139" width="27.7" height="4" rx="2" fill="#6250e4"/>
 <text x="292.0" y="158" class="n" style="fill:#b4b8c4">HikariCP</text>
-<text x="536.0" y="158" class="n" text-anchor="end">11%</text>
+<text x="536.0" y="158" class="n" text-anchor="end">10%</text>
 <rect x="292.0" y="163" width="244.0" height="4" rx="2" fill="#20232c"/>
-<rect x="292.0" y="163" width="25.7" height="4" rx="2" fill="#6250e4"/>
+<rect x="292.0" y="163" width="25.4" height="4" rx="2" fill="#6250e4"/>
 <text x="292.0" y="182" class="n" style="fill:#b4b8c4">SQL</text>
 <text x="536.0" y="182" class="n" text-anchor="end">8%</text>
 <rect x="292.0" y="187" width="244.0" height="4" rx="2" fill="#20232c"/>
-<rect x="292.0" y="187" width="20.4" height="4" rx="2" fill="#6250e4"/>
+<rect x="292.0" y="187" width="20.5" height="4" rx="2" fill="#6250e4"/>
 <text x="292.0" y="206" class="n" style="fill:#b4b8c4">SQLite</text>
 <text x="536.0" y="206" class="n" text-anchor="end">6%</text>
 <rect x="292.0" y="211" width="244.0" height="4" rx="2" fill="#20232c"/>
-<rect x="292.0" y="211" width="14.2" height="4" rx="2" fill="#6250e4"/>
+<rect x="292.0" y="211" width="14.0" height="4" rx="2" fill="#6250e4"/>
 <text x="24.0" y="242" class="l" style="font-weight:600">Build &amp; tooling</text>
 <text x="24.0" y="264" class="n" style="fill:#b4b8c4">Maven</text>
 <text x="268.0" y="264" class="n" text-anchor="end">34%</text>
 <rect x="24.0" y="269" width="244.0" height="4" rx="2" fill="#20232c"/>
-<rect x="24.0" y="269" width="83.8" height="4" rx="2" fill="#6250e4"/>
+<rect x="24.0" y="269" width="83.0" height="4" rx="2" fill="#6250e4"/>
 <text x="24.0" y="288" class="n" style="fill:#b4b8c4">Gradle</text>
 <text x="268.0" y="288" class="n" text-anchor="end">30%</text>
 <rect x="24.0" y="293" width="244.0" height="4" rx="2" fill="#20232c"/>
-<rect x="24.0" y="293" width="73.4" height="4" rx="2" fill="#6250e4"/>
+<rect x="24.0" y="293" width="72.4" height="4" rx="2" fill="#6250e4"/>
 <text x="24.0" y="312" class="n" style="fill:#b4b8c4">TypeScript compiler</text>
 <text x="268.0" y="312" class="n" text-anchor="end">17%</text>
 <rect x="24.0" y="317" width="244.0" height="4" rx="2" fill="#20232c"/>
-<rect x="24.0" y="317" width="41.5" height="4" rx="2" fill="#6250e4"/>
+<rect x="24.0" y="317" width="41.3" height="4" rx="2" fill="#6250e4"/>
 <text x="24.0" y="336" class="n" style="fill:#b4b8c4">Vitest</text>
 <text x="268.0" y="336" class="n" text-anchor="end">11%</text>
 <rect x="24.0" y="341" width="244.0" height="4" rx="2" fill="#20232c"/>
@@ -71,21 +71,21 @@
 <text x="292.0" y="264" class="n" style="fill:#b4b8c4">GitHub Actions</text>
 <text x="536.0" y="264" class="n" text-anchor="end">60%</text>
 <rect x="292.0" y="269" width="244.0" height="4" rx="2" fill="#20232c"/>
-<rect x="292.0" y="269" width="147.2" height="4" rx="2" fill="#6250e4"/>
+<rect x="292.0" y="269" width="146.2" height="4" rx="2" fill="#6250e4"/>
 <text x="292.0" y="288" class="n" style="fill:#b4b8c4">Docker</text>
 <text x="536.0" y="288" class="n" text-anchor="end">14%</text>
 <rect x="292.0" y="293" width="244.0" height="4" rx="2" fill="#20232c"/>
-<rect x="292.0" y="293" width="34.2" height="4" rx="2" fill="#6250e4"/>
+<rect x="292.0" y="293" width="34.1" height="4" rx="2" fill="#6250e4"/>
 <text x="292.0" y="312" class="n" style="fill:#b4b8c4">Docker Compose</text>
 <text x="536.0" y="312" class="n" text-anchor="end">8%</text>
 <rect x="292.0" y="317" width="244.0" height="4" rx="2" fill="#20232c"/>
-<rect x="292.0" y="317" width="19.6" height="4" rx="2" fill="#6250e4"/>
+<rect x="292.0" y="317" width="19.7" height="4" rx="2" fill="#6250e4"/>
 <text x="292.0" y="336" class="n" style="fill:#b4b8c4">Nginx</text>
 <text x="536.0" y="336" class="n" text-anchor="end">8%</text>
 <rect x="292.0" y="341" width="244.0" height="4" rx="2" fill="#20232c"/>
-<rect x="292.0" y="341" width="18.4" height="4" rx="2" fill="#6250e4"/>
+<rect x="292.0" y="341" width="18.6" height="4" rx="2" fill="#6250e4"/>
 <text x="292.0" y="360" class="n" style="fill:#b4b8c4">Ansible</text>
 <text x="536.0" y="360" class="n" text-anchor="end">5%</text>
 <rect x="292.0" y="365" width="244.0" height="4" rx="2" fill="#20232c"/>
-<rect x="292.0" y="365" width="11.9" height="4" rx="2" fill="#6250e4"/>
+<rect x="292.0" y="365" width="12.1" height="4" rx="2" fill="#6250e4"/>
 </svg>
