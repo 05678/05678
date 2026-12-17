@@ -22,12 +22,6 @@ import techdetect  # noqa: E402
 TODAY = dt.date(2026, 12, 17)  # a Thursday
 
 
-def owners() -> list[g.Owner]:
-    return [g.Owner("me", "me", "", "", False),
-            g.Owner("org-a", "Org A", "Builds things", "data:image/png;base64,AAAA", True),
-            g.Owner("org-b", "Org B", "", "", True)]
-
-
 def repos() -> list[g.Repo]:
     return [g.Repo("org-a", 30, {"Java": (900, "#b07219"), "Shell": (100, "#89e051")},
                    {"Gradle": techdetect.BUILD, "Docker": techdetect.INFRA}),
@@ -37,7 +31,7 @@ def repos() -> list[g.Repo]:
 
 def data(days: dict[dt.date, int] | None = None, **kw) -> g.Data:
     base = dict(login="someone", created=dt.date(2024, 3, 5), today=TODAY, days=days or {},
-                owners=owners(), repos=repos())
+                repos=repos())
     base.update(kw)
     return g.Data(**base)
 
@@ -111,26 +105,13 @@ class Rendering(unittest.TestCase):
     def test_deterministic(self):
         self.assertEqual(self.files, g.render_all(data(run(dt.date(2026, 6, 1), 40, 3))))
 
-    def test_organizations_card(self):
-        card = self.files["organizations-dark.svg"]
-        for text in ("Org A", "Org B", "Personal projects", "@org-a", "Builds things", "Gradle", "Docker"):
-            self.assertIn(text, card)
-        self.assertIn('href="data:image/png;base64,AAAA"', card)   # avatar embedded
-        self.assertLess(card.index("Org A"), card.index("Personal projects"))   # organizations first
-
-    def test_no_language_chip_reads_zero_percent(self):
-        repos = [g.Repo("org-a", 5, {"Java": (999, "#b07219"), "Tiny": (1, "#000000")}, {})]
-        card = g.render_organizations(data(repos=repos), g.THEMES["dark"])
-        self.assertIn("Java 100%", card)
-        self.assertNotIn("Tiny", card)
-
     def test_every_chart_fills_the_readme_width(self):
         for name, text in self.files.items():
             self.assertRegex(text, rf'^<svg [^>]*width="{g.WIDTH}" ', name)
 
     def test_leaves_out_what_githubs_profile_already_shows(self):
         # The contribution calendar, yearly totals and the organization count are on GitHub's own page.
-        self.assertFalse(any(name.startswith("calendar-") for name in self.files))
+        self.assertFalse(any(name.startswith(("calendar-", "organizations-")) for name in self.files))
         overview, activity = self.files["overview-dark.svg"], self.files["activity-dark.svg"]
         self.assertNotIn(f"contributions in {TODAY.year}", overview)
         self.assertNotIn(">organizations<", overview)
@@ -140,10 +121,12 @@ class Rendering(unittest.TestCase):
         self.assertIn("Last 12 months", activity)
 
     def test_text_is_escaped(self):
-        evil = [g.Owner("x", "A<b>&", "<script>", "", True)]
-        files = g.render_all(data(owners=evil, repos=[g.Repo("x", 1, {"C<s>": (1, "#000000")},
-                                                             {"<i>": techdetect.INFRA})]))
-        self.assertNotIn("<script>", "".join(files.values()))
+        files = g.render_all(data(repos=[g.Repo("x", 1, {"<script>": (1, "#000000")},
+                                                {"A<b>&": techdetect.INFRA})]))
+        joined = "".join(files.values())
+        self.assertNotIn("<script>", joined)
+        self.assertIn("&lt;script&gt;", joined)
+        self.assertIn("A&lt;b&gt;&amp;", joined)
         for text in files.values():
             ET.fromstring(text)
 
@@ -173,13 +156,6 @@ class CommitIds(unittest.TestCase):
         self.assertEqual(client.graphql.call_count, g.MAX_HISTORY_PAGES)
 
 
-class ClipText(unittest.TestCase):
-    def test_keeps_short_text_and_ends_on_a_word(self):
-        self.assertEqual(g.clip_text("short  text", 20), "short text")
-        self.assertEqual(g.clip_text("Plugins, web services and infrastructure", 24), "Plugins, web services…")
-        self.assertEqual(g.clip_text("Averyveryverylongword", 8), "Averyve…")
-
-
 class Readme(unittest.TestCase):
     def test_readme_shows_every_chart_from_the_stats_branch(self):
         readme = (g.ROOT / "README.md").read_text(encoding="utf-8")
@@ -196,7 +172,7 @@ class Privacy(unittest.TestCase):
         self.assertNotIn("secret", str(ctx.exception).lower())   # the term itself is never printed
 
     def test_refuses_a_name_inside_a_chart(self):
-        files = g.render_all(data(owners=[g.Owner("x", "Hidden Thing", "", "", True)], repos=[]))
+        files = g.render_all(data(repos=[g.Repo("x", 1, {"Hidden Thing": (1, "#000000")})]))
         with self.assertRaises(g.PrivacyError):
             g.check_privacy(files, {"hidden thing"})
 

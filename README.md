@@ -6,11 +6,6 @@
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/05678/05678/stats/organizations-dark.svg">
-  <img alt="Commits and languages per organization: BlockStorm, A Kenyér, StormSolutions, and personal projects" src="https://raw.githubusercontent.com/05678/05678/stats/organizations-light.svg">
-</picture>
-
-<picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/05678/05678/stats/technologies-dark.svg">
   <img alt="Technologies used, by share of commits" src="https://raw.githubusercontent.com/05678/05678/stats/technologies-light.svg">
 </picture>
