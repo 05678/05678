@@ -9,6 +9,8 @@ signed entries; never secrets, personal data or names of private work.
 
 ## Key Decisions & Pitfalls
 
+- 2026-12-17 (Claude Code): the owner removed the "Where I work" chart; organization names, descriptions and
+  avatars are no longer fetched.
 - 2026-12-17 (Claude Code): the owner asked for only what GitHub's profile does not show, drawn wider: the
   calendar chart, yearly totals and the organization count are gone; charts are 848 px wide.
 - 2026-12-17 (Claude Code): the owner chose to name the three organizations (BlockStorm, A Kenyér,

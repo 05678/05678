@@ -38,7 +38,7 @@ Standard library only; ask before adding any dependency or third-party service (
 - `tools/github_api.py`: read-only API client (timeouts, retries for GETs and GraphQL queries, errors that never
   carry query strings).
 - `tools/techdetect.py`: technologies from file lists and manifests; only technology names leave it.
-- `tools/generate_stats.py`: fetch per owner, compute, render five charts in dark and light, privacy check, write.
+- `tools/generate_stats.py`: fetch per owner, compute, render four charts in dark and light, privacy check, write.
 - `tools/publish_stats.sh`: commits the charts to `stats` through a temporary worktree (no force push).
 - Adding a chart: add it to `CHARTS` and `render_all`, then to `README.md` (the tests compare them).
 - The README shows only what GitHub's own profile page does not (no contribution calendar, yearly totals or
@@ -70,5 +70,5 @@ Standard library only; ask before adding any dependency or third-party service (
   while commits, languages and technologies come from the four owners' repositories (repositories other people
   shared with the account are not counted: the App cannot reach them).
 - The contribution calendar API takes at most one year per query; the generator asks year by year.
-- GitHub shows SVGs through an image proxy: no scripts, links or web fonts; avatars are embedded as data URIs.
+- GitHub shows SVGs through an image proxy: no scripts, links or web fonts.
 - The README shows the charts from `raw.githubusercontent.com`, cached for a few minutes.

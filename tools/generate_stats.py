@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the profile's statistics charts from the GitHub API.
 
-The charts cover the account and the featured organizations, by name. Private
+The charts cover the account and the featured organizations. Private
 repositories are counted but never named: only totals, dates, weekdays,
 languages and technologies reach the output. Before anything is written, the
 output and every other file git would publish are checked against the names
@@ -19,7 +19,6 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import base64
 import datetime as dt
 import os
 import subprocess
@@ -45,7 +44,7 @@ DEFAULT_TERMS = Path.home() / ".config" / "github-profile" / "private-terms.txt"
 WEEKDAYS = ("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 TOP_LANGUAGES = 8
-CHARTS = ("overview", "organizations", "technologies", "languages", "activity")
+CHARTS = ("overview", "technologies", "languages", "activity")
 
 
 class PrivacyError(Exception):
@@ -64,21 +63,11 @@ class Repo:
 
 
 @dataclass
-class Owner:
-    login: str
-    name: str
-    description: str
-    avatar: str        # data: URI, or "" if it could not be fetched
-    is_org: bool
-
-
-@dataclass
 class Data:
     login: str
     created: dt.date
     today: dt.date
     days: dict[dt.date, int]
-    owners: list[Owner]
     repos: list[Repo]
     private_terms: set[str] = field(default_factory=set)
 
@@ -135,14 +124,6 @@ def fetch(today: dt.date, toks: dict[str, str], app_mode: bool) -> Data:
             if r["private"]:
                 terms.update({r["name"], r["full_name"]})
 
-    owners = []
-    for o in OWNERS:
-        info = clients[o].get(f"orgs/{o}" if o in ORGS else f"users/{o}")
-        assert isinstance(info, dict)
-        owners.append(Owner(login=o, name=info.get("name") or o,
-                            description=info.get("description") or info.get("bio") or "",
-                            avatar=avatar(me, info["avatar_url"]), is_org=o in ORGS))
-
     # A commit can sit in several repositories (a fork, a move to an organization, a copy): count each one
     # once, for the first owner in CREDIT_ORDER whose repositories contain it.
     repos: list[Repo] = []
@@ -170,7 +151,7 @@ def fetch(today: dt.date, toks: dict[str, str], app_mode: bool) -> Data:
                 if repo.commits and ref:
                     repo.techs = repo_techs(c, node["owner"]["login"], node["name"], ref["name"])
                 repos.append(repo)
-    return Data(login=LOGIN, created=created, today=today, days=days, owners=owners, repos=repos,
+    return Data(login=LOGIN, created=created, today=today, days=days, repos=repos,
                 private_terms=terms)
 
 
@@ -208,15 +189,6 @@ def repo_techs(c: Client, owner: str, name: str, branch: str) -> dict[str, str]:
         return raw[:200_000].decode("utf-8", errors="replace")
 
     return techdetect.detect(paths, read)
-
-
-def avatar(c: Client, url: str) -> str:
-    sep = "&" if "?" in url else "?"
-    try:
-        png = c.get_url(f"{url}{sep}s=96")
-    except Exception:   # an avatar is decoration: the card falls back to an initial
-        return ""
-    return "data:image/png;base64," + base64.b64encode(png).decode()
 
 
 # --------------------------------------------------------------------------
@@ -337,36 +309,6 @@ def fmt_date(d: dt.date | None) -> str:
     return f"{d.day} {MONTHS[d.month - 1]} {d.year}" if d else "-"
 
 
-def clip_text(text: str, max_chars: int) -> str:
-    text = " ".join(text.split())
-    if len(text) <= max_chars:
-        return text
-    cut = text[:max_chars - 1]
-    cut = cut.rsplit(" ", 1)[0] if " " in cut else cut      # end on a whole word
-    return cut.rstrip(" ,.;:·") + "…"
-
-
-def text_width(text: str, size: float) -> float:
-    """Rough width of text in the sans-serif fonts GitHub's viewers have (SVG cannot measure it)."""
-    em = 0.0
-    for ch in text:
-        if ch == " ":
-            em += 0.28
-        elif ch in "ijlIt.,:;|!'f":
-            em += 0.3
-        elif ch == "%":
-            em += 0.8
-        elif ch in "mwMW":
-            em += 0.85
-        elif ch.isupper():
-            em += 0.66
-        elif ch.isdigit():
-            em += 0.57
-        else:
-            em += 0.53
-    return em * size
-
-
 def svg(height: int, body: list[str], t: dict, title: str, desc: str) -> str:
     return "\n".join([
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{height}" '
@@ -419,59 +361,6 @@ def render_overview(s: Stats, data: Data, t: dict) -> str:
     return svg(y0 + (rows - 1) * row_h + 56, body, t, "GitHub statistics",
                f"{s.total} contributions in total, {s.commits} commits authored, {s.active_days} active days, "
                f"longest streak {longest} days.")
-
-
-def render_organizations(data: Data, t: dict) -> str:
-    total = sum(r.commits for r in data.repos) or 1
-    body = header("Where I work", "My commits per organization, and in my own repositories")
-    y, row_h = 84, 104
-    order = [o for o in data.owners if o.is_org] + [o for o in data.owners if not o.is_org]
-    for i, o in enumerate(order):
-        repos = [r for r in data.repos if r.owner == o.login]
-        commits = sum(r.commits for r in repos)
-        top = y + i * row_h
-        if i:
-            body.append(f'<line x1="{PAD}" y1="{top - 14}" x2="{WIDTH - PAD}" y2="{top - 14}" '
-                        f'stroke="{t["border"]}"/>')
-        cx, cy, r = PAD + 22, top + 22, 22
-        if o.avatar:
-            body.append(f'<clipPath id="a{i}"><circle cx="{cx}" cy="{cy}" r="{r}"/></clipPath>')
-            body.append(f'<image href="{o.avatar}" x="{cx - r}" y="{cy - r}" width="{2 * r}" height="{2 * r}" '
-                        f'clip-path="url(#a{i})"/>')
-        else:
-            body.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{t["chip"]}"/>')
-            body.append(f'<text x="{cx}" y="{cy + 6}" class="o" text-anchor="middle">{escape(o.name[:1])}</text>')
-        tx = PAD + 56
-        title = o.name if o.is_org else "Personal projects"
-        body.append(f'<text x="{tx}" y="{top + 14}" class="o">{escape(title)} '
-                    f'<tspan class="n">@{escape(o.login)}</tspan></text>')
-        if o.description:
-            body.append(f'<text x="{tx}" y="{top + 31}" class="n">{escape(clip_text(o.description, 90))}</text>')
-        body.append(f'<text x="{WIDTH - PAD}" y="{top + 16}" class="v" text-anchor="end" '
-                    f'style="fill:{t["accent"]};font-size:20px">{fmt(commits)}</text>')
-        body.append(f'<text x="{WIDTH - PAD}" y="{top + 32}" class="n" text-anchor="end">'
-                    f'commits · {100 * commits / total:.0f}% of mine</text>')
-        x = float(tx)   # languages as chips
-        for name, share, colour in language_shares(repos, top_n=6):
-            if name == "Other" or share < 0.005:   # a chip would read "0%"
-                continue
-            label = f"{name} {share * 100:.0f}%"
-            w = 19 + text_width(label, 11.5) + 10
-            if x + w > WIDTH - PAD:
-                break
-            body.append(f'<rect x="{x:.1f}" y="{top + 42}" width="{w:.1f}" height="20" rx="10" fill="{t["chip"]}"/>')
-            body.append(f'<circle cx="{x + 11:.1f}" cy="{top + 52}" r="4" fill="{colour}"/>')
-            body.append(f'<text x="{x + 19:.1f}" y="{top + 56}" class="n" style="fill:{t["text2"]}">'
-                        f'{escape(label)}</text>')
-            x += w + 8
-        techs = sorted(((tech, sh) for cat in tech_shares(repos).values() for tech, sh in cat),
-                       key=lambda x: (-x[1], x[0]))
-        line = clip_text(" · ".join(tech for tech, _ in techs[:12]), 115)
-        if line:
-            body.append(f'<text x="{tx}" y="{top + 80}" class="n">{escape(line)}</text>')
-    return svg(y + len(order) * row_h - 10, body, t, "Where I work",
-               "; ".join(f"{o.name}: {sum(r.commits for r in data.repos if r.owner == o.login)} commits"
-                         for o in order))
 
 
 def render_technologies(data: Data, t: dict) -> str:
@@ -561,7 +450,6 @@ def render_all(data: Data) -> dict[str, str]:
     files = {}
     for theme, t in THEMES.items():
         files[f"overview-{theme}.svg"] = render_overview(s, data, t)
-        files[f"organizations-{theme}.svg"] = render_organizations(data, t)
         files[f"technologies-{theme}.svg"] = render_technologies(data, t)
         files[f"languages-{theme}.svg"] = render_languages(data, t)
         files[f"activity-{theme}.svg"] = render_activity(s, t)

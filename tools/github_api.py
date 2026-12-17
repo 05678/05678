@@ -62,12 +62,6 @@ class Client:
     def get_raw(self, path: str) -> bytes:
         return self._request(f"{API}/{path.lstrip('/')}", accept="application/vnd.github.raw+json")
 
-    def get_url(self, url: str) -> bytes:
-        """A public URL outside the API (avatars), without the token."""
-        req = urllib.request.Request(url, headers={"User-Agent": "profile-stats"})
-        with self._open(req, timeout=TIMEOUT) as resp:
-            return resp.read()
-
     def paginate(self, path: str, key: str | None = None) -> list:
         """Every page of a listing (bounded by MAX_PAGES)."""
         out: list = []
