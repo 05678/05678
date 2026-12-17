@@ -17,8 +17,15 @@ signed entries; never secrets, personal data or names of private work.
   fine-grained tokens (four secrets, yearly expiry). Charts go to the `stats` branch so `main` keeps its protection.
 - 2026-12-17 (Claude Code): repositories other people shared with the account are left out (the App cannot reach
   them); the contribution calendar still counts that work.
+- 2026-12-17 (Claude Code): the App `05678-profile-stats` (owned by `05678`, contents and metadata read-only, no
+  webhook) was made with GitHub's manifest flow: the return code is valid for one hour and can be exchanged once,
+  so the key went from `POST /app-manifests/{code}/conversions` straight into `STATS_APP_PRIVATE_KEY`. Nobody
+  holds a copy; to rotate it, follow `docs/setup.md`.
 
 ## Recent Handoffs
 
+- 2026-12-17 (Claude Code): daily updates are live. App installed on `05678`, `blockstormhu`, `akenyer` and
+  `stormsolutionshu` (all repositories); `STATS_APP_CLIENT_ID` set; the first `Stats` run succeeded and matched
+  the local run (1,027 contributions, 644 commits).
 - 2026-12-17 (Claude Code): redesign ready. Until the App is set up (`docs/setup.md`), the charts on `stats` come
   from a local run and do not update.
