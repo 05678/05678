@@ -118,11 +118,26 @@ class Rendering(unittest.TestCase):
         self.assertIn('href="data:image/png;base64,AAAA"', card)   # avatar embedded
         self.assertLess(card.index("Org A"), card.index("Personal projects"))   # organizations first
 
-    def test_heatmap_covers_53_weeks(self):
-        cells = re.findall(r'<rect x="[\d.]+" y="[\d.]+" width="7.6" height="7.6" rx="1.8"',
-                           self.files["calendar-dark.svg"])
-        start = TODAY - dt.timedelta(days=(TODAY.weekday() + 1) % 7 + 52 * 7)
-        self.assertEqual(len(cells), (TODAY - start).days + 1 + 5)   # every day, plus 5 legend squares
+    def test_no_language_chip_reads_zero_percent(self):
+        repos = [g.Repo("org-a", 5, {"Java": (999, "#b07219"), "Tiny": (1, "#000000")}, {})]
+        card = g.render_organizations(data(repos=repos), g.THEMES["dark"])
+        self.assertIn("Java 100%", card)
+        self.assertNotIn("Tiny", card)
+
+    def test_every_chart_fills_the_readme_width(self):
+        for name, text in self.files.items():
+            self.assertRegex(text, rf'^<svg [^>]*width="{g.WIDTH}" ', name)
+
+    def test_leaves_out_what_githubs_profile_already_shows(self):
+        # The contribution calendar, yearly totals and the organization count are on GitHub's own page.
+        self.assertFalse(any(name.startswith("calendar-") for name in self.files))
+        overview, activity = self.files["overview-dark.svg"], self.files["activity-dark.svg"]
+        self.assertNotIn(f"contributions in {TODAY.year}", overview)
+        self.assertNotIn(">organizations<", overview)
+        self.assertIn("on GitHub since", overview)
+        self.assertNotIn("Per year", activity)
+        self.assertIn("Per weekday", activity)
+        self.assertIn("Last 12 months", activity)
 
     def test_text_is_escaped(self):
         evil = [g.Owner("x", "A<b>&", "<script>", "", True)]

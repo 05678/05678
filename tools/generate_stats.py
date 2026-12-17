@@ -45,7 +45,7 @@ DEFAULT_TERMS = Path.home() / ".config" / "github-profile" / "private-terms.txt"
 WEEKDAYS = ("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 TOP_LANGUAGES = 8
-CHARTS = ("overview", "organizations", "technologies", "languages", "calendar", "activity")
+CHARTS = ("overview", "organizations", "technologies", "languages", "activity")
 
 
 class PrivacyError(Exception):
@@ -320,14 +320,12 @@ def tech_shares(repos: list[Repo]) -> dict[str, list[tuple[str, float]]]:
 # --------------------------------------------------------------------------
 THEMES = {
     "dark": dict(card="#161a22", border="#2b2f3a", text="#e8e9ee", text2="#b4b8c4", text3="#9aa0ad",
-                 accent="#8b7bff", bar="#6250e4", track="#20232c", chip="#20232c",
-                 scale=("#20232c", "#3a3266", "#5241c8", "#7b6cf6", "#a69bff")),
+                 accent="#8b7bff", bar="#6250e4", track="#20232c", chip="#20232c"),
     "light": dict(card="#ffffff", border="#d0d7de", text="#1f2328", text2="#4b535d", text3="#59636e",
-                  accent="#5241c8", bar="#6250e4", track="#eef0f3", chip="#f3f1ff",
-                  scale=("#ebedf0", "#d6d0ff", "#a69bff", "#7b6cf6", "#5241c8")),
+                  accent="#5241c8", bar="#6250e4", track="#eef0f3", chip="#f3f1ff"),
 }
 FONT = "'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif"
-WIDTH = 560   # GitHub shows the profile README about 535 px wide: drawn at this size, text stays legible
+WIDTH = 848   # the profile README's width on a desktop; the README sets no width, so GitHub scales down below it
 PAD = 24
 
 
@@ -348,15 +346,36 @@ def clip_text(text: str, max_chars: int) -> str:
     return cut.rstrip(" ,.;:·") + "…"
 
 
+def text_width(text: str, size: float) -> float:
+    """Rough width of text in the sans-serif fonts GitHub's viewers have (SVG cannot measure it)."""
+    em = 0.0
+    for ch in text:
+        if ch == " ":
+            em += 0.28
+        elif ch in "ijlIt.,:;|!'f":
+            em += 0.3
+        elif ch == "%":
+            em += 0.8
+        elif ch in "mwMW":
+            em += 0.85
+        elif ch.isupper():
+            em += 0.66
+        elif ch.isdigit():
+            em += 0.57
+        else:
+            em += 0.53
+    return em * size
+
+
 def svg(height: int, body: list[str], t: dict, title: str, desc: str) -> str:
     return "\n".join([
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{height}" '
         f'viewBox="0 0 {WIDTH} {height}" role="img" aria-labelledby="t d">',
         f'<title id="t">{escape(title)}</title><desc id="d">{escape(desc)}</desc>',
         f'<style>text{{font-family:{FONT};fill:{t["text"]}}}.h{{font-size:16px;font-weight:600}}'
-        f'.s{{font-size:11.5px;fill:{t["text3"]}}}.v{{font-size:22px;font-weight:700}}'
-        f'.o{{font-size:14px;font-weight:600}}.l{{font-size:12px;fill:{t["text2"]}}}'
-        f'.n{{font-size:10.5px;fill:{t["text3"]}}}</style>',
+        f'.s{{font-size:12.5px;fill:{t["text3"]}}}.v{{font-size:22px;font-weight:700}}'
+        f'.o{{font-size:15px;font-weight:600}}.l{{font-size:13px;fill:{t["text2"]}}}'
+        f'.n{{font-size:11.5px;fill:{t["text3"]}}}</style>',
         f'<rect x="0.5" y="0.5" width="{WIDTH - 1}" height="{height - 1}" rx="12" '
         f'fill="{t["card"]}" stroke="{t["border"]}"/>',
         *body,
@@ -372,33 +391,34 @@ def header(title: str, *lines: str) -> list[str]:
 
 
 def render_overview(s: Stats, data: Data, t: dict) -> str:
+    # Only what GitHub's own profile page does not show: no yearly totals (its calendar and year list
+    # have them) and no organization count (its sidebar lists them).
     longest, l_from, l_to = s.longest
-    orgs = sum(1 for o in data.owners if o.is_org)
     tiles = [
-        (fmt(s.total), "contributions in total", "", True),
-        (fmt(s.this_year), f"contributions in {data.today.year}", "", True),
+        (fmt(s.total), "contributions in total", "since joining", True),
         (fmt(s.commits), "commits authored", "on default branches", True),
         (fmt(s.active_days), "active days", "", False),
-        (str(orgs), "organizations", "below", False),
         (fmt(s.best[0]), "on the best day", fmt_date(s.best[1]) if s.best[0] else "", False),
         (f"{longest} days", "longest streak", f"{fmt_date(l_from)} – {fmt_date(l_to)}" if longest else "", False),
         (f"{s.current} days", "current streak", "", False),
         (s.busiest_weekday, "busiest weekday", "", False),
+        (f"{MONTHS[data.created.month - 1]} {data.created.year}", "on GitHub since", "", False),
     ]
     body = header(f"{data.login} · GitHub statistics",
-                  "Private repositories counted, never named; organizations below.",
-                  f"On GitHub since {MONTHS[data.created.month - 1]} {data.created.year} · "
-                  f"updated {fmt_date(data.today)}")
-    col_w = (WIDTH - 2 * PAD) / 3
+                  f"Private repositories counted, never named · updated {fmt_date(data.today)}")
+    cols, y0, row_h = 4, 104, 74
+    col_w = (WIDTH - 2 * PAD) / cols
     for i, (value, label, detail, hi) in enumerate(tiles):
-        x, y = PAD + (i % 3) * col_w, 120 + (i // 3) * 74
+        x, y = PAD + (i % cols) * col_w, y0 + (i // cols) * row_h
         colour = f' style="fill:{t["accent"]}"' if hi else ""
         body.append(f'<text x="{x:.1f}" y="{y}" class="v"{colour}>{escape(value)}</text>')
         body.append(f'<text x="{x:.1f}" y="{y + 19}" class="l">{escape(label)}</text>')
         if detail:
             body.append(f'<text x="{x:.1f}" y="{y + 34}" class="n">{escape(detail)}</text>')
-    return svg(120 + 2 * 74 + 52, body, t, "GitHub statistics",
-               f"{s.total} contributions in total, {s.this_year} this year, {s.commits} commits authored.")
+    rows = (len(tiles) + cols - 1) // cols
+    return svg(y0 + (rows - 1) * row_h + 56, body, t, "GitHub statistics",
+               f"{s.total} contributions in total, {s.commits} commits authored, {s.active_days} active days, "
+               f"longest streak {longest} days.")
 
 
 def render_organizations(data: Data, t: dict) -> str:
@@ -426,27 +446,27 @@ def render_organizations(data: Data, t: dict) -> str:
         body.append(f'<text x="{tx}" y="{top + 14}" class="o">{escape(title)} '
                     f'<tspan class="n">@{escape(o.login)}</tspan></text>')
         if o.description:
-            body.append(f'<text x="{tx}" y="{top + 31}" class="n">{escape(clip_text(o.description, 54))}</text>')
+            body.append(f'<text x="{tx}" y="{top + 31}" class="n">{escape(clip_text(o.description, 90))}</text>')
         body.append(f'<text x="{WIDTH - PAD}" y="{top + 16}" class="v" text-anchor="end" '
                     f'style="fill:{t["accent"]};font-size:20px">{fmt(commits)}</text>')
         body.append(f'<text x="{WIDTH - PAD}" y="{top + 32}" class="n" text-anchor="end">'
                     f'commits · {100 * commits / total:.0f}% of mine</text>')
         x = float(tx)   # languages as chips
-        for name, share, colour in language_shares(repos, top_n=4):
-            if name == "Other":
+        for name, share, colour in language_shares(repos, top_n=6):
+            if name == "Other" or share < 0.005:   # a chip would read "0%"
                 continue
             label = f"{name} {share * 100:.0f}%"
-            w = 22 + 6.1 * len(label)
+            w = 19 + text_width(label, 11.5) + 10
             if x + w > WIDTH - PAD:
                 break
             body.append(f'<rect x="{x:.1f}" y="{top + 42}" width="{w:.1f}" height="20" rx="10" fill="{t["chip"]}"/>')
             body.append(f'<circle cx="{x + 11:.1f}" cy="{top + 52}" r="4" fill="{colour}"/>')
             body.append(f'<text x="{x + 19:.1f}" y="{top + 56}" class="n" style="fill:{t["text2"]}">'
                         f'{escape(label)}</text>')
-            x += w + 6
+            x += w + 8
         techs = sorted(((tech, sh) for cat in tech_shares(repos).values() for tech, sh in cat),
                        key=lambda x: (-x[1], x[0]))
-        line = clip_text(" · ".join(tech for tech, _ in techs[:7]), 76)
+        line = clip_text(" · ".join(tech for tech, _ in techs[:12]), 115)
         if line:
             body.append(f'<text x="{tx}" y="{top + 80}" class="n">{escape(line)}</text>')
     return svg(y + len(order) * row_h - 10, body, t, "Where I work",
@@ -457,11 +477,12 @@ def render_organizations(data: Data, t: dict) -> str:
 def render_technologies(data: Data, t: dict) -> str:
     shares = tech_shares(data.repos)
     body = header("Technologies", "Share of my commits made in repositories that use each one")
-    col_w = (WIDTH - 2 * PAD - 24) / 2
+    cols, gap = len(techdetect.CATEGORIES), 28
+    col_w = (WIDTH - 2 * PAD - gap * (cols - 1)) / cols
     rows, height = 5, 80
     for i, cat in enumerate(techdetect.CATEGORIES):
-        x = PAD + (i % 2) * (col_w + 24)
-        y = 88 + (i // 2) * (34 + rows * 24)
+        x = PAD + (i % cols) * (col_w + gap)
+        y = 88 + (i // cols) * (34 + rows * 24)
         body.append(f'<text x="{x:.1f}" y="{y}" class="l" style="font-weight:600">{escape(cat)}</text>')
         for j, (tech, share) in enumerate(shares[cat][:rows] or [("none detected", 0.0)]):
             ry = y + 22 + j * 24
@@ -474,44 +495,6 @@ def render_technologies(data: Data, t: dict) -> str:
         height = max(height, int(y + 22 + rows * 24 + 4))
     return svg(height, body, t, "Technologies",
                "; ".join(f"{c}: " + ", ".join(n for n, _ in shares[c][:rows]) for c in techdetect.CATEGORIES))
-
-
-def level(n: int, top: int) -> int:
-    if n <= 0 or top <= 0:
-        return 0
-    return min(4, 1 + (4 * (n - 1)) // top)
-
-
-def render_calendar(data: Data, t: dict) -> str:
-    end = data.today
-    start = end - dt.timedelta(days=(end.weekday() + 1) % 7 + 52 * 7)
-    top = max((data.days.get(start + dt.timedelta(days=i), 0) for i in range((end - start).days + 1)), default=0)
-    x0, y0, size = 44, 92, 7.6
-    step = (WIDTH - PAD - x0) / 53
-    cells, labels, months_seen, total = [], [], set(), 0
-    d = start
-    while d <= end:
-        week, row = (d - start).days // 7, (d.weekday() + 1) % 7
-        n = data.days.get(d, 0)
-        total += n
-        cells.append(f'<rect x="{x0 + week * step:.1f}" y="{y0 + row * step:.1f}" width="{size}" height="{size}" '
-                     f'rx="1.8" fill="{t["scale"][level(n, top)]}"/>')
-        if d.day <= 7 and row == 0 and (d.year, d.month) not in months_seen and week < 51:
-            months_seen.add((d.year, d.month))
-            labels.append(f'<text x="{x0 + week * step:.1f}" y="{y0 - 8}" class="n">{MONTHS[d.month - 1]}</text>')
-        d += dt.timedelta(days=1)
-    for row, name in ((1, "Mon"), (3, "Wed"), (5, "Fri")):
-        labels.append(f'<text x="{PAD}" y="{y0 + row * step + 7:.1f}" class="n">{name}</text>')
-    ly = y0 + 7 * step + 12
-    lx = WIDTH - PAD - 5 * (size + 4) - 58
-    labels.append(f'<text x="{lx:.1f}" y="{ly + 7.5:.1f}" class="n">Less</text>')
-    for i, colour in enumerate(t["scale"]):
-        labels.append(f'<rect x="{lx + 26 + i * (size + 4):.1f}" y="{ly:.1f}" width="{size}" height="{size}" '
-                      f'rx="1.8" fill="{colour}"/>')
-    labels.append(f'<text x="{lx + 26 + 5 * (size + 4) + 4:.1f}" y="{ly + 7.5:.1f}" class="n">More</text>')
-    head = header(f"{fmt(total)} contributions in the last year", f"{fmt_date(start)} – {fmt_date(end)}")
-    return svg(int(ly + size + 22), head + cells + labels, t, "Contribution calendar",
-               f"{total} contributions between {start} and {end}.")
 
 
 def bars(x: float, y: float, w: float, h: float, items: list[tuple[str, int]], t: dict,
@@ -535,21 +518,20 @@ def bars(x: float, y: float, w: float, h: float, items: list[tuple[str, int]], t
 
 
 def render_activity(s: Stats, t: dict) -> str:
-    body = header("Activity", "Contributions per year, per weekday and per month")
-    h, y1 = 76, 108
-    years = [(str(year), n) for year, n in s.per_year.items()]
-    body.append(f'<text x="{PAD}" y="{y1 - 26}" class="l">Per year</text>')
-    body += bars(PAD, y1, 196, h, years, t, highlight=len(years) - 1, gap=10)
+    # No per-year bars: GitHub's profile lists every year's total next to its calendar.
+    body = header("Activity", "Contributions per weekday, and per month over the last 12 months")
+    h, y, gap = 90, 108, 44
     wd = [(name[:3], n) for name, n in zip(WEEKDAYS, s.per_weekday)]
-    busiest = s.per_weekday.index(max(s.per_weekday)) if any(s.per_weekday) else None
-    wx = PAD + 196 + 40
-    body.append(f'<text x="{wx}" y="{y1 - 26}" class="l">Per weekday</text>')
-    body += bars(wx, y1, WIDTH - PAD - wx, h, wd, t, highlight=busiest)
-    y2 = y1 + h + 70
     months = [(MONTHS[d.month - 1], n) for d, n in s.per_month]
-    body.append(f'<text x="{PAD}" y="{y2 - 26}" class="l">Last 12 months</text>')
-    body += bars(PAD, y2, WIDTH - 2 * PAD, h, months, t, highlight=len(months) - 1)
-    return svg(int(y2 + h + 34), body, t, "Activity", "Contributions per year, per weekday and per month.")
+    # Split the width so the weekday and month bars come out about equally wide.
+    ww = (WIDTH - 2 * PAD - gap) * len(wd) / (len(wd) + len(months))
+    busiest = s.per_weekday.index(max(s.per_weekday)) if any(s.per_weekday) else None
+    body.append(f'<text x="{PAD}" y="{y - 26}" class="l">Per weekday</text>')
+    body += bars(PAD, y, ww, h, wd, t, highlight=busiest)
+    mx = PAD + ww + gap
+    body.append(f'<text x="{mx:.1f}" y="{y - 26}" class="l">Last 12 months</text>')
+    body += bars(mx, y, WIDTH - PAD - mx, h, months, t, highlight=len(months) - 1)
+    return svg(int(y + h + 34), body, t, "Activity", "Contributions per weekday and per month.")
 
 
 def render_languages(data: Data, t: dict) -> str:
@@ -562,13 +544,14 @@ def render_languages(data: Data, t: dict) -> str:
         body.append(f'<rect x="{x:.2f}" y="{by}" width="{w * share:.2f}" height="10" fill="{colour}"/>')
         x += w * share
     body.append("</g>")
-    col_w = w / 3
+    cols = 5
+    col_w = w / cols
     for i, (name, share, colour) in enumerate(shares):
-        cx, cy = PAD + (i % 3) * col_w, by + 40 + (i // 3) * 24
+        cx, cy = PAD + (i % cols) * col_w, by + 40 + (i // cols) * 24
         body.append(f'<circle cx="{cx + 5:.1f}" cy="{cy - 4}" r="4.5" fill="{colour}"/>')
         body.append(f'<text x="{cx + 16:.1f}" y="{cy}" class="l">{escape(name)} '
                     f'<tspan style="fill:{t["text3"]}">{share * 100:.1f}%</tspan></text>')
-    rows = (len(shares) + 2) // 3
+    rows = (len(shares) + cols - 1) // cols
     return svg(by + 40 + rows * 24, body, t, "Languages",
                ", ".join(f"{n} {s * 100:.1f}%" for n, s, _ in shares) or "No language data.")
 
@@ -581,7 +564,6 @@ def render_all(data: Data) -> dict[str, str]:
         files[f"organizations-{theme}.svg"] = render_organizations(data, t)
         files[f"technologies-{theme}.svg"] = render_technologies(data, t)
         files[f"languages-{theme}.svg"] = render_languages(data, t)
-        files[f"calendar-{theme}.svg"] = render_calendar(data, t)
         files[f"activity-{theme}.svg"] = render_activity(s, t)
     return files
 
