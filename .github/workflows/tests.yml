@@ -1,0 +1,37 @@
+name: Tests
+
+on:
+  # Every branch, main too: what is merged is checked as well.
+  push:
+    branches: [ '**' ]
+    tags-ignore: [ '**' ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    # weekly on the default branch: catches Python and runner drift
+    - cron: '15 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # a newer commit replaces the older run of the same branch; the default branch keeps every run
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  test:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    name: Unit tests and published files
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Standard library only; the runner's Python is enough. The privacy check needs the owner's
+      # GitHub login and runs locally before every push (AGENTS.md); CI never gets a token.
+      - name: Unit tests, README and chart checks
+        run: python3 -I tools/test_generate_stats.py -v

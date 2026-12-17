@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="196" viewBox="0 0 840 196" role="img" aria-labelledby="t d">
+<title id="t">Languages</title><desc id="d">Java 65.5%, TypeScript 15.0%, PHP 4.7%, HTML 4.5%, Blade 2.8%, Shell 2.5%, Jinja 2.2%, Python 1.7%, Other 1.1%</desc>
+<style>text{font-family:'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif;fill:#1f2328}.h{font-size:17px;font-weight:600}.s{font-size:12px;fill:#59636e}.v{font-size:26px;font-weight:700}.l{font-size:12px;fill:#4b535d}.n{font-size:11px;fill:#59636e}</style>
+<rect x="0.5" y="0.5" width="839" height="195" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+<text x="28" y="40" class="h">Languages</text>
+<text x="28" y="58" class="s">Share of code in every repository I commit to, weighted by my commits there</text>
+<clipPath id="bar"><rect x="28" y="76" width="784" height="12" rx="6"/></clipPath>
+<g clip-path="url(#bar)"><rect x="28" y="76" width="784" height="12" fill="#eef0f3"/>
+<rect x="28.00" y="76" width="513.61" height="12" fill="#b07219"/>
+<rect x="541.61" y="76" width="117.78" height="12" fill="#3178c6"/>
+<rect x="659.39" y="76" width="36.56" height="12" fill="#4F5D95"/>
+<rect x="695.95" y="76" width="35.09" height="12" fill="#e34c26"/>
+<rect x="731.04" y="76" width="21.57" height="12" fill="#f7523f"/>
+<rect x="752.61" y="76" width="19.83" height="12" fill="#89e051"/>
+<rect x="772.44" y="76" width="17.59" height="12" fill="#a52a22"/>
+<rect x="790.04" y="76" width="13.41" height="12" fill="#3572A5"/>
+<rect x="803.45" y="76" width="8.55" height="12" fill="#8b949e"/>
+</g>
+<circle cx="34.0" cy="114" r="5" fill="#b07219"/>
+<text x="46.0" y="118" class="l">Java <tspan style="fill:#59636e">65.5%</tspan></text>
+<circle cx="295.3" cy="114" r="5" fill="#3178c6"/>
+<text x="307.3" y="118" class="l">TypeScript <tspan style="fill:#59636e">15.0%</tspan></text>
+<circle cx="556.7" cy="114" r="5" fill="#4F5D95"/>
+<text x="568.7" y="118" class="l">PHP <tspan style="fill:#59636e">4.7%</tspan></text>
+<circle cx="34.0" cy="140" r="5" fill="#e34c26"/>
+<text x="46.0" y="144" class="l">HTML <tspan style="fill:#59636e">4.5%</tspan></text>
+<circle cx="295.3" cy="140" r="5" fill="#f7523f"/>
+<text x="307.3" y="144" class="l">Blade <tspan style="fill:#59636e">2.8%</tspan></text>
+<circle cx="556.7" cy="140" r="5" fill="#89e051"/>
+<text x="568.7" y="144" class="l">Shell <tspan style="fill:#59636e">2.5%</tspan></text>
+<circle cx="34.0" cy="166" r="5" fill="#a52a22"/>
+<text x="46.0" y="170" class="l">Jinja <tspan style="fill:#59636e">2.2%</tspan></text>
+<circle cx="295.3" cy="166" r="5" fill="#3572A5"/>
+<text x="307.3" y="170" class="l">Python <tspan style="fill:#59636e">1.7%</tspan></text>
+<circle cx="556.7" cy="166" r="5" fill="#8b949e"/>
+<text x="568.7" y="170" class="l">Other <tspan style="fill:#59636e">1.1%</tspan></text>
+</svg>
