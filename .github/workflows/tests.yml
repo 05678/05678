@@ -1,12 +1,12 @@
 name: Tests
 
 on:
-  # Every branch, main too: what is merged is checked as well.
+  # Every push to every branch, main too: what is merged is checked as well. Branch protection on main
+  # requires this job's check on the pull request's head commit, which these push runs provide; a
+  # pull_request trigger would add a second, skipped check of the same name.
   push:
     branches: [ '**' ]
     tags-ignore: [ '**' ]
-  pull_request:
-    branches: [ main ]
   schedule:
     # weekly on the default branch: catches Python and runner drift
     - cron: '15 4 * * 1'
@@ -22,7 +22,6 @@ concurrency:
 
 jobs:
   test:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     name: Unit tests and published files
     runs-on: ubuntu-latest
     timeout-minutes: 10
