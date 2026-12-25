@@ -1,37 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="848" height="162" viewBox="0 0 848 162" role="img" aria-labelledby="t d">
-<title id="t">Languages</title><desc id="d">Java 54.2%, TypeScript 15.5%, Python 9.1%, JavaScript 4.1%, PHP 3.5%, Shell 3.3%, HTML 3.3%, Rust 2.1%, Other 4.9%</desc>
+<title id="t">Languages</title><desc id="d">Java 54.6%, TypeScript 15.8%, Python 9.1%, JavaScript 4.1%, Shell 3.2%, PHP 3.1%, HTML 3.0%, Rust 2.2%, Other 4.8%</desc>
 <style>text{font-family:'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif;fill:#1f2328}.h{font-size:16px;font-weight:600}.s{font-size:12.5px;fill:#59636e}.v{font-size:22px;font-weight:700}.o{font-size:15px;font-weight:600}.l{font-size:13px;fill:#4b535d}.n{font-size:11.5px;fill:#59636e}</style>
 <rect x="0.5" y="0.5" width="847" height="161" rx="12" fill="#ffffff" stroke="#d0d7de"/>
 <text x="24" y="36" class="h">Languages</text>
 <text x="24" y="55" class="s">Share of code in every repository I commit to, weighted by my commits there</text>
 <clipPath id="bar"><rect x="24" y="74" width="800" height="10" rx="5"/></clipPath>
 <g clip-path="url(#bar)"><rect x="24" y="74" width="800" height="10" fill="#eef0f3"/>
-<rect x="24.00" y="74" width="433.20" height="10" fill="#b07219"/>
-<rect x="457.20" y="74" width="124.31" height="10" fill="#3178c6"/>
-<rect x="581.52" y="74" width="72.77" height="10" fill="#3572A5"/>
-<rect x="654.29" y="74" width="32.63" height="10" fill="#f1e05a"/>
-<rect x="686.92" y="74" width="27.81" height="10" fill="#4F5D95"/>
-<rect x="714.72" y="74" width="26.66" height="10" fill="#89e051"/>
-<rect x="741.39" y="74" width="26.65" height="10" fill="#e34c26"/>
-<rect x="768.03" y="74" width="17.07" height="10" fill="#dea584"/>
-<rect x="785.11" y="74" width="38.89" height="10" fill="#8b949e"/>
+<rect x="24.00" y="74" width="437.09" height="10" fill="#b07219"/>
+<rect x="461.09" y="74" width="126.11" height="10" fill="#3178c6"/>
+<rect x="587.20" y="74" width="72.88" height="10" fill="#3572A5"/>
+<rect x="660.08" y="74" width="33.19" height="10" fill="#f1e05a"/>
+<rect x="693.28" y="74" width="25.81" height="10" fill="#89e051"/>
+<rect x="719.09" y="74" width="25.12" height="10" fill="#4F5D95"/>
+<rect x="744.21" y="74" width="24.24" height="10" fill="#e34c26"/>
+<rect x="768.45" y="74" width="17.40" height="10" fill="#dea584"/>
+<rect x="785.85" y="74" width="38.15" height="10" fill="#8b949e"/>
 </g>
 <circle cx="29.0" cy="110" r="4.5" fill="#b07219"/>
-<text x="40.0" y="114" class="l">Java <tspan style="fill:#59636e">54.2%</tspan></text>
+<text x="40.0" y="114" class="l">Java <tspan style="fill:#59636e">54.6%</tspan></text>
 <circle cx="189.0" cy="110" r="4.5" fill="#3178c6"/>
-<text x="200.0" y="114" class="l">TypeScript <tspan style="fill:#59636e">15.5%</tspan></text>
+<text x="200.0" y="114" class="l">TypeScript <tspan style="fill:#59636e">15.8%</tspan></text>
 <circle cx="349.0" cy="110" r="4.5" fill="#3572A5"/>
 <text x="360.0" y="114" class="l">Python <tspan style="fill:#59636e">9.1%</tspan></text>
 <circle cx="509.0" cy="110" r="4.5" fill="#f1e05a"/>
 <text x="520.0" y="114" class="l">JavaScript <tspan style="fill:#59636e">4.1%</tspan></text>
-<circle cx="669.0" cy="110" r="4.5" fill="#4F5D95"/>
-<text x="680.0" y="114" class="l">PHP <tspan style="fill:#59636e">3.5%</tspan></text>
-<circle cx="29.0" cy="134" r="4.5" fill="#89e051"/>
-<text x="40.0" y="138" class="l">Shell <tspan style="fill:#59636e">3.3%</tspan></text>
+<circle cx="669.0" cy="110" r="4.5" fill="#89e051"/>
+<text x="680.0" y="114" class="l">Shell <tspan style="fill:#59636e">3.2%</tspan></text>
+<circle cx="29.0" cy="134" r="4.5" fill="#4F5D95"/>
+<text x="40.0" y="138" class="l">PHP <tspan style="fill:#59636e">3.1%</tspan></text>
 <circle cx="189.0" cy="134" r="4.5" fill="#e34c26"/>
-<text x="200.0" y="138" class="l">HTML <tspan style="fill:#59636e">3.3%</tspan></text>
+<text x="200.0" y="138" class="l">HTML <tspan style="fill:#59636e">3.0%</tspan></text>
 <circle cx="349.0" cy="134" r="4.5" fill="#dea584"/>
-<text x="360.0" y="138" class="l">Rust <tspan style="fill:#59636e">2.1%</tspan></text>
+<text x="360.0" y="138" class="l">Rust <tspan style="fill:#59636e">2.2%</tspan></text>
 <circle cx="509.0" cy="134" r="4.5" fill="#8b949e"/>
-<text x="520.0" y="138" class="l">Other <tspan style="fill:#59636e">4.9%</tspan></text>
+<text x="520.0" y="138" class="l">Other <tspan style="fill:#59636e">4.8%</tspan></text>
 </svg>
