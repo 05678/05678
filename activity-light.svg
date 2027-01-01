@@ -5,62 +5,62 @@
 <text x="24" y="36" class="h">Activity</text>
 <text x="24" y="55" class="s">Contributions per weekday, and per month over the last 12 months</text>
 <text x="24" y="82" class="l">Per weekday</text>
-<rect x="24.0" y="167.8" width="34.6" height="30.2" rx="3" fill="#6250e4"/>
-<text x="41.3" y="162.8" class="n" text-anchor="middle">175</text>
+<rect x="24.0" y="168.1" width="34.6" height="29.9" rx="3" fill="#6250e4"/>
+<text x="41.3" y="163.1" class="n" text-anchor="middle">175</text>
 <text x="41.3" y="212.0" class="n" text-anchor="middle">Sun</text>
-<rect x="64.6" y="180.6" width="34.6" height="17.4" rx="3" fill="#6250e4"/>
-<text x="82.0" y="175.6" class="n" text-anchor="middle">101</text>
+<rect x="64.6" y="180.8" width="34.6" height="17.2" rx="3" fill="#6250e4"/>
+<text x="82.0" y="175.8" class="n" text-anchor="middle">101</text>
 <text x="82.0" y="212.0" class="n" text-anchor="middle">Mon</text>
-<rect x="105.3" y="157.6" width="34.6" height="40.4" rx="3" fill="#6250e4"/>
-<text x="122.6" y="152.6" class="n" text-anchor="middle">234</text>
+<rect x="105.3" y="158.0" width="34.6" height="40.0" rx="3" fill="#6250e4"/>
+<text x="122.6" y="153.0" class="n" text-anchor="middle">234</text>
 <text x="122.6" y="212.0" class="n" text-anchor="middle">Tue</text>
-<rect x="145.9" y="150.3" width="34.6" height="47.7" rx="3" fill="#6250e4"/>
-<text x="163.3" y="145.3" class="n" text-anchor="middle">276</text>
+<rect x="145.9" y="150.9" width="34.6" height="47.1" rx="3" fill="#6250e4"/>
+<text x="163.3" y="145.9" class="n" text-anchor="middle">276</text>
 <text x="163.3" y="212.0" class="n" text-anchor="middle">Wed</text>
 <rect x="186.6" y="108.0" width="34.6" height="90.0" rx="3" fill="#5241c8"/>
-<text x="203.9" y="103.0" class="n" text-anchor="middle">521</text>
+<text x="203.9" y="103.0" class="n" text-anchor="middle">527</text>
 <text x="203.9" y="212.0" class="n" text-anchor="middle">Thu</text>
-<rect x="227.2" y="158.4" width="34.6" height="39.6" rx="3" fill="#6250e4"/>
-<text x="244.6" y="153.4" class="n" text-anchor="middle">229</text>
+<rect x="227.2" y="158.9" width="34.6" height="39.1" rx="3" fill="#6250e4"/>
+<text x="244.6" y="153.9" class="n" text-anchor="middle">229</text>
 <text x="244.6" y="212.0" class="n" text-anchor="middle">Fri</text>
-<rect x="267.9" y="172.1" width="34.6" height="25.9" rx="3" fill="#6250e4"/>
-<text x="285.2" y="167.1" class="n" text-anchor="middle">150</text>
+<rect x="267.9" y="172.4" width="34.6" height="25.6" rx="3" fill="#6250e4"/>
+<text x="285.2" y="167.4" class="n" text-anchor="middle">150</text>
 <text x="285.2" y="212.0" class="n" text-anchor="middle">Sat</text>
 <text x="346.5" y="82" class="l">Last 12 months</text>
 <rect x="346.5" y="196.0" width="34.3" height="2.0" rx="3" fill="#6250e4"/>
-<text x="363.7" y="191.0" class="n" text-anchor="middle">16</text>
-<text x="363.7" y="212.0" class="n" text-anchor="middle">Jan</text>
-<rect x="386.8" y="196.0" width="34.3" height="2.0" rx="3" fill="#6250e4"/>
-<text x="404.0" y="191.0" class="n" text-anchor="middle">1</text>
-<text x="404.0" y="212.0" class="n" text-anchor="middle">Feb</text>
-<rect x="427.1" y="196.0" width="34.3" height="2.0" rx="3" fill="#eef0f3"/>
-<text x="444.2" y="191.0" class="n" text-anchor="middle">0</text>
-<text x="444.2" y="212.0" class="n" text-anchor="middle">Mar</text>
-<rect x="467.4" y="196.0" width="34.3" height="2.0" rx="3" fill="#6250e4"/>
-<text x="484.5" y="191.0" class="n" text-anchor="middle">6</text>
-<text x="484.5" y="212.0" class="n" text-anchor="middle">Apr</text>
-<rect x="507.7" y="194.2" width="34.3" height="3.8" rx="3" fill="#6250e4"/>
-<text x="524.8" y="189.2" class="n" text-anchor="middle">34</text>
-<text x="524.8" y="212.0" class="n" text-anchor="middle">May</text>
-<rect x="548.0" y="196.0" width="34.3" height="2.0" rx="3" fill="#6250e4"/>
-<text x="565.1" y="191.0" class="n" text-anchor="middle">16</text>
-<text x="565.1" y="212.0" class="n" text-anchor="middle">Jun</text>
-<rect x="588.3" y="193.3" width="34.3" height="4.7" rx="3" fill="#6250e4"/>
-<text x="605.4" y="188.3" class="n" text-anchor="middle">42</text>
-<text x="605.4" y="212.0" class="n" text-anchor="middle">Jul</text>
+<text x="363.7" y="191.0" class="n" text-anchor="middle">1</text>
+<text x="363.7" y="212.0" class="n" text-anchor="middle">Feb</text>
+<rect x="386.8" y="196.0" width="34.3" height="2.0" rx="3" fill="#eef0f3"/>
+<text x="404.0" y="191.0" class="n" text-anchor="middle">0</text>
+<text x="404.0" y="212.0" class="n" text-anchor="middle">Mar</text>
+<rect x="427.1" y="196.0" width="34.3" height="2.0" rx="3" fill="#6250e4"/>
+<text x="444.2" y="191.0" class="n" text-anchor="middle">6</text>
+<text x="444.2" y="212.0" class="n" text-anchor="middle">Apr</text>
+<rect x="467.4" y="194.2" width="34.3" height="3.8" rx="3" fill="#6250e4"/>
+<text x="484.5" y="189.2" class="n" text-anchor="middle">34</text>
+<text x="484.5" y="212.0" class="n" text-anchor="middle">May</text>
+<rect x="507.7" y="196.0" width="34.3" height="2.0" rx="3" fill="#6250e4"/>
+<text x="524.8" y="191.0" class="n" text-anchor="middle">16</text>
+<text x="524.8" y="212.0" class="n" text-anchor="middle">Jun</text>
+<rect x="548.0" y="193.3" width="34.3" height="4.7" rx="3" fill="#6250e4"/>
+<text x="565.1" y="188.3" class="n" text-anchor="middle">42</text>
+<text x="565.1" y="212.0" class="n" text-anchor="middle">Jul</text>
+<rect x="588.3" y="196.0" width="34.3" height="2.0" rx="3" fill="#6250e4"/>
+<text x="605.4" y="191.0" class="n" text-anchor="middle">18</text>
+<text x="605.4" y="212.0" class="n" text-anchor="middle">Aug</text>
 <rect x="628.6" y="196.0" width="34.3" height="2.0" rx="3" fill="#6250e4"/>
-<text x="645.7" y="191.0" class="n" text-anchor="middle">18</text>
-<text x="645.7" y="212.0" class="n" text-anchor="middle">Aug</text>
-<rect x="668.8" y="196.0" width="34.3" height="2.0" rx="3" fill="#6250e4"/>
-<text x="686.0" y="191.0" class="n" text-anchor="middle">3</text>
-<text x="686.0" y="212.0" class="n" text-anchor="middle">Sep</text>
-<rect x="709.1" y="180.2" width="34.3" height="17.8" rx="3" fill="#6250e4"/>
-<text x="726.3" y="175.2" class="n" text-anchor="middle">158</text>
-<text x="726.3" y="212.0" class="n" text-anchor="middle">Oct</text>
-<rect x="749.4" y="163.7" width="34.3" height="34.3" rx="3" fill="#6250e4"/>
-<text x="766.6" y="158.7" class="n" text-anchor="middle">305</text>
-<text x="766.6" y="212.0" class="n" text-anchor="middle">Nov</text>
-<rect x="789.7" y="108.0" width="34.3" height="90.0" rx="3" fill="#5241c8"/>
-<text x="806.9" y="103.0" class="n" text-anchor="middle">800</text>
-<text x="806.9" y="212.0" class="n" text-anchor="middle">Dec</text>
+<text x="645.7" y="191.0" class="n" text-anchor="middle">3</text>
+<text x="645.7" y="212.0" class="n" text-anchor="middle">Sep</text>
+<rect x="668.8" y="180.4" width="34.3" height="17.6" rx="3" fill="#6250e4"/>
+<text x="686.0" y="175.4" class="n" text-anchor="middle">158</text>
+<text x="686.0" y="212.0" class="n" text-anchor="middle">Oct</text>
+<rect x="709.1" y="163.9" width="34.3" height="34.1" rx="3" fill="#6250e4"/>
+<text x="726.3" y="158.9" class="n" text-anchor="middle">305</text>
+<text x="726.3" y="212.0" class="n" text-anchor="middle">Nov</text>
+<rect x="749.4" y="108.0" width="34.3" height="90.0" rx="3" fill="#6250e4"/>
+<text x="766.6" y="103.0" class="n" text-anchor="middle">806</text>
+<text x="766.6" y="212.0" class="n" text-anchor="middle">Dec</text>
+<rect x="789.7" y="196.0" width="34.3" height="2.0" rx="3" fill="#eef0f3"/>
+<text x="806.9" y="191.0" class="n" text-anchor="middle">0</text>
+<text x="806.9" y="212.0" class="n" text-anchor="middle">Jan</text>
 </svg>
